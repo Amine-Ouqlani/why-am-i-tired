@@ -1,0 +1,258 @@
+// Unit tests for the rule engine and calculations (cahier des charges, section 7: "unit tests").
+// Run with:  node tests/run-tests.js
+
+import assert from 'node:assert/strict';
+import { sleepMinutes, addDays, daysBetween } from '../js/util.js';
+import {
+  getSuggestions, compareExperiment, stressAlertDue, weeklySummary, weekStart, summaryWeekFor,
+  bedtimeSpread, anonymousSummary, byDate, MIN_DAYS_TOTAL, examComparison,
+} from '../js/insights.js';
+import {
+  bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders,
+} from '../js/schedule.js';
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ok  ' + name); }
+  catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + e.message); }
+}
+
+// Build a realistic entry; override any field.
+function entry(date, over = {}) {
+  return {
+    date, bedtime: '23:30', wakeTime: '07:30', sleepQuality: 3, mood: 3, stress: 3,
+    lastCaffeine: null, caffeineCount: 0, regularMeals: true, water: 6, active: true, social: true,
+    goodThing: '', checkinDone: true, experimentAdherence: null, ...over,
+  };
+}
+function days(start, n, fn) {
+  return Array.from({ length: n }, (_, i) => fn(addDays(start, i), i));
+}
+const START = '2027-02-01'; // a Monday
+const TODAY = addDays(START, 19);
+
+console.log('util');
+test('sleep across midnight', () => assert.equal(sleepMinutes('23:30', '07:00'), 450));
+test('sleep same day', () => assert.equal(sleepMinutes('01:00', '08:30'), 450));
+test('equal times = 0, not 24 h', () => assert.equal(sleepMinutes('07:00', '07:00'), 0));
+test('missing time = null', () => assert.equal(sleepMinutes(null, '07:00'), null));
+test('addDays across month', () => assert.equal(addDays('2027-01-31', 1), '2027-02-01'));
+test('daysBetween', () => assert.equal(daysBetween('2027-02-01', '2027-02-08'), 7));
+
+console.log('F5 observation phase');
+test('no suggestion before 14 check-ins', () => {
+  const es = days(START, MIN_DAYS_TOTAL - 1, d => entry(d, { social: false, mood: 1 }));
+  const r = getSuggestions(es, TODAY);
+  assert.equal(r.unlocked, false);
+  assert.equal(r.left, 1);
+});
+test('days without check-in do not count', () => {
+  const es = days(START, 20, (d, i) => entry(d, { checkinDone: i < 10 }));
+  assert.equal(getSuggestions(es, TODAY).unlocked, false);
+});
+
+console.log('F6 rules');
+test('nothing to suggest when all days are the same', () => {
+  const r = getSuggestions(days(START, 20, d => entry(d)), TODAY);
+  assert.equal(r.unlocked, true);
+  assert.equal(r.suggestions.length, 0);
+});
+test('R6: lower mood without social contact triggers "see friends"', () => {
+  const es = days(START, 20, (d, i) => i % 2 ? entry(d, { social: false, mood: 2 }) : entry(d, { social: true, mood: 4 }));
+  const s = getSuggestions(es, TODAY).suggestions;
+  assert.equal(s[0].experiment, 'seeFriends');
+  assert.match(s[0].evidence, /10 days without real time with someone, your mood was 2\/5/);
+});
+test('R6 not triggered when difference is below 0.7', () => {
+  const es = days(START, 20, (d, i) => i % 2 ? entry(d, { social: false, mood: 3 }) : entry(d, { social: true, mood: 3.6 }));
+  assert.equal(getSuggestions(es, TODAY).suggestions.length, 0);
+});
+test('R6 not triggered with fewer than 5 days in a group', () => {
+  const es = days(START, 20, (d, i) => i < 4 ? entry(d, { social: false, mood: 1 }) : entry(d, { social: true, mood: 5 }));
+  assert.equal(getSuggestions(es, TODAY).suggestions.length, 0);
+});
+test('R1: late caffeine is compared with the NEXT night', () => {
+  // Even days: caffeine at 18:00. The following (odd) day has bad sleep quality.
+  const es = days(START, 20, (d, i) => entry(d, {
+    lastCaffeine: i % 2 === 0 ? '18:00' : '10:00',
+    sleepQuality: i % 2 === 1 ? 2 : 4,
+  }));
+  const s = getSuggestions(es, TODAY).suggestions;
+  assert.equal(s[0].experiment, 'noLateCaffeine');
+  assert.match(s[0].evidence, /caffeine after 16:00, your sleep quality was 2\/5/);
+});
+test('R1: caffeine at 15:59 is not "late"', () => {
+  const es = days(START, 20, (d, i) => entry(d, {
+    lastCaffeine: i % 2 === 0 ? '15:59' : null,
+    sleepQuality: i % 2 === 1 ? 2 : 4,
+  }));
+  assert.ok(!getSuggestions(es, TODAY).suggestions.some(s => s.experiment === 'noLateCaffeine'));
+});
+test('R3: higher stress without regular meals', () => {
+  const es = days(START, 20, (d, i) => entry(d, { regularMeals: i % 2 === 0, stress: i % 2 === 0 ? 2 : 4 }));
+  assert.equal(getSuggestions(es, TODAY).suggestions[0].experiment, 'lunchBreak');
+});
+test('R2: irregular bedtimes trigger "fixed bedtime", 23:30 vs 00:30 counts as 1 h', () => {
+  const regular = days(START, 20, (d, i) => entry(d, { bedtime: i % 2 ? '23:30' : '00:30' }));
+  assert.ok(bedtimeSpread(regular, TODAY).sd <= 31);
+  const irregular = days(START, 20, (d, i) => entry(d, { bedtime: ['21:30', '01:30', '23:30', '03:00'][i % 4] }));
+  assert.ok(getSuggestions(irregular, TODAY).suggestions.some(s => s.experiment === 'fixedBedtime'));
+});
+test('at most 3 suggestions, strongest first, one per experiment', () => {
+  const es = days(START, 20, (d, i) => {
+    const bad = i % 2 === 1;
+    return entry(d, { social: !bad, active: !bad, regularMeals: !bad, water: bad ? 2 : 7,
+                      mood: bad ? 1 : 5, stress: bad ? 5 : 1 });
+  });
+  const s = getSuggestions(es, TODAY).suggestions;
+  assert.equal(s.length, 3);
+  assert.equal(new Set(s.map(x => x.experiment)).size, 3);
+  for (let i = 1; i < s.length; i++) assert.ok(s[i - 1].score >= s[i].score);
+});
+
+console.log('F8 comparison card');
+test('compares the 7 experiment days with the 7 days before', () => {
+  const exp = { type: 'walk', startDate: addDays(START, 7), status: 'finished' };
+  const es = days(START, 14, (d, i) => entry(d, i < 7
+    ? { mood: 2, stress: 4, sleepQuality: 3 }
+    : { mood: 4, stress: 2, sleepQuality: 4, experimentAdherence: i % 2 ? 'yes' : 'partly' }));
+  const c = compareExperiment(exp, byDate(es));
+  assert.equal(c.enough, true);
+  const mood = c.metrics.find(m => m.key === 'mood');
+  assert.deepEqual([mood.before, mood.during, mood.improved], [2, 4, 2]);
+  const stress = c.metrics.find(m => m.key === 'stress');
+  assert.equal(stress.improved, 2); // stress going down is an improvement
+  assert.equal(c.adherence, 79);     // days 7..13: 4 yes + 3 partly -> (4 + 1.5) / 7 = 78.6 %
+});
+test('not enough data when fewer than 4 check-ins in a week', () => {
+  const exp = { type: 'walk', startDate: addDays(START, 7) };
+  const es = days(START, 14, (d, i) => entry(d, { checkinDone: i >= 7 || i < 3 }));
+  assert.equal(compareExperiment(exp, byDate(es)).enough, false);
+});
+
+console.log('F10 high-stress alert');
+const streak = (n, stress = 5) => days(addDays(TODAY, -(n - 1)), n, d => entry(d, { stress }));
+test('fires after 5 check-ins in a row with stress 4 or 5', () => assert.equal(stressAlertDue(streak(5), TODAY, null), true));
+test('does not fire after 4', () => assert.equal(stressAlertDue(streak(4), TODAY, null), false));
+test('does not fire if one day is 3', () => {
+  const es = streak(5); es[2].stress = 3;
+  assert.equal(stressAlertDue(es, TODAY, null), false);
+});
+test('at most once every 7 days', () => {
+  assert.equal(stressAlertDue(streak(5), TODAY, addDays(TODAY, -6)), false);
+  assert.equal(stressAlertDue(streak(5), TODAY, addDays(TODAY, -7)), true);
+});
+test('old streak does not fire', () => {
+  const es = days(addDays(TODAY, -10), 5, d => entry(d, { stress: 5 }));
+  assert.equal(stressAlertDue(es, TODAY, null), false);
+});
+
+console.log('F13 weekly summary');
+test('weekStart gives Monday', () => {
+  assert.equal(weekStart('2027-02-07'), '2027-02-01'); // Sunday
+  assert.equal(weekStart('2027-02-01'), '2027-02-01'); // Monday
+});
+test('Sunday evening summarises this week, Monday summarises last week', () => {
+  assert.equal(summaryWeekFor('2027-02-07', 19), '2027-02-01');
+  assert.equal(summaryWeekFor('2027-02-07', 10), '2027-01-25');
+  assert.equal(summaryWeekFor('2027-02-08', 9), '2027-02-01');
+});
+test('summary values', () => {
+  const es = days(START, 7, (d, i) => entry(d, { mood: i === 3 ? 5 : 3, social: i < 2, goodThing: i === 5 ? 'Picnic' : '' }));
+  const s = weeklySummary(byDate(es), START);
+  assert.equal(s.checkins, 7);
+  assert.equal(s.sleepHours, 8);
+  assert.equal(s.bestDay, addDays(START, 3));
+  assert.equal(s.socialDays, 2);
+  assert.equal(s.goodThing, 'Picnic');
+});
+test('no summary for an empty week', () => assert.equal(weeklySummary({}, START), null));
+
+console.log('F16 anonymous results');
+test('contains no free text', () => {
+  const es = days(START, 14, d => entry(d, { goodThing: 'secret text' }));
+  const json = JSON.stringify(anonymousSummary(es, [{ type: 'walk', startDate: addDays(START, 7), status: 'finished' }]));
+  assert.ok(!json.includes('secret'));
+  assert.ok(!json.includes('2027'));
+});
+
+console.log('F12 bedtime calculator');
+test('wake 07:00 gives 21:45 (6 cycles) and 23:15 (5 cycles)', () => {
+  assert.deepEqual(bedtimeOptions('07:00').map(o => o.bedtime), ['21:45', '23:15']);
+});
+test('early wake-up crosses midnight', () => {
+  assert.deepEqual(bedtimeOptions('05:00').map(o => o.bedtime), ['19:45', '21:15']);
+  assert.deepEqual(bedtimeOptions('08:30').map(o => o.bedtime), ['23:15', '00:45']);
+});
+test('minutesToHHMM wraps around', () => {
+  assert.equal(minutesToHHMM(-30), '23:30');
+  assert.equal(minutesToHHMM(1440 + 5), '00:05');
+});
+
+console.log('F9 exam mode');
+const exams = [{ id: 'a', date: '2027-02-10', time: '08:00', label: 'Maths' }, { id: 'b', date: '2027-02-20' }];
+test('exam tomorrow', () => {
+  assert.equal(examTomorrow(exams, '2027-02-09').label, 'Maths');
+  assert.equal(examTomorrow(exams, '2027-02-10'), null);
+});
+test('upcoming exams are sorted and exclude past ones', () => {
+  assert.deepEqual(upcomingExams(exams, '2027-02-11').map(e => e.id), ['b']);
+});
+test('exam period = exam day + 3 days before', () => {
+  const p = examPeriodDays([exams[0]]);
+  assert.deepEqual([...p].sort(), ['2027-02-07', '2027-02-08', '2027-02-09', '2027-02-10']);
+});
+test('exam vs normal comparison', () => {
+  const es = days(START, 20, d => entry(d, { stress: d >= '2027-02-07' && d <= '2027-02-11' ? 5 : 2 }));
+  const p = examPeriodDays([{ date: '2027-02-10' }, { date: '2027-02-11' }]);
+  const c = examComparison(es, p);
+  assert.equal(c.enough, true);
+  assert.equal(c.examDays, 5);
+  const stress = c.rows.find(r => r.label === 'Stress');
+  assert.deepEqual([stress.exam, stress.normal], [5, 2]);
+});
+test('exam comparison needs 5 days in each group', () => {
+  const es = days(START, 8, d => entry(d));
+  assert.equal(examComparison(es, examPeriodDays([{ date: addDays(START, 2) }])).enough, false);
+});
+
+console.log('F9 study-break timer');
+test('work then break then work again', () => {
+  const t0 = 0, min = 60000;
+  assert.deepEqual(studyTimerState(t0, 10 * min, 50, 10), { phase: 'work', remainingMs: 40 * min, round: 1 });
+  assert.deepEqual(studyTimerState(t0, 55 * min, 50, 10), { phase: 'break', remainingMs: 5 * min, round: 1 });
+  assert.deepEqual(studyTimerState(t0, 61 * min, 50, 10), { phase: 'work', remainingMs: 49 * min, round: 2 });
+});
+
+console.log('F17 reminders');
+const baseSettings = { checkinReminder: true, reminderTime: '21:30', examReminder: true, examReminderTime: '21:00',
+  windDown: true, chosenBedtime: '23:15', wakeTime: '07:00' };
+const rem = over => dueReminders({ nowMin: 21 * 60 + 40, today: '2027-02-09', settings: baseSettings,
+  checkinDone: false, exams, shownIds: [], ...over });
+test('check-in and exam reminders are due at 21:40, wind-down (22:45) is not yet', () => {
+  assert.deepEqual(rem().map(r => r.id), ['checkin', 'exam']);
+});
+test('exam reminder text includes time and bedtime', () => {
+  const r = rem().find(x => x.id === 'exam');
+  assert.equal(r.title, 'Exam tomorrow at 08:00');
+  assert.match(r.body, /bed by 23:15/);
+});
+test('no check-in reminder when the check-in is done', () => {
+  assert.ok(!rem({ checkinDone: true }).some(r => r.id === 'checkin'));
+});
+test('a reminder is shown only once a day', () => {
+  assert.deepEqual(rem({ shownIds: ['checkin'] }).map(r => r.id), ['exam']);
+});
+test('reminders more than 3 h late are dropped', () => {
+  // 3 h after 21:30: check-in (21:30) and exam (21:00) are too late; wind-down (22:45) is still due.
+  assert.deepEqual(rem({ nowMin: 21 * 60 + 30 + 180 }).map(r => r.id), ['winddown']);
+});
+test('never more than 3 per day', () => {
+  assert.equal(rem({ nowMin: 23 * 60, shownIds: ['x', 'y'] }).length, 1);
+});
+test('disabled reminders never fire', () => {
+  assert.equal(rem({ settings: { ...baseSettings, checkinReminder: false, examReminder: false, windDown: false } }).length, 0);
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

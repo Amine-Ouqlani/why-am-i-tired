@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2F5D8A">
+  <meta name="description" content="A 30-second daily check-in that helps students understand what affects their sleep, mood and stress.">
+  <title>Why am I tired?</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <span class="brand">Why am I tired?</span>
+    <a class="help-btn" href="#/help">Need help?</a>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Main">
+    <a href="#/home" data-route="home"><span class="ico">⌂</span>Home</a>
+    <a href="#/checkin" data-route="checkin"><span class="ico">✎</span>Check-in</a>
+    <a href="#/insights" data-route="insights"><span class="ico">✦</span>Insights</a>
+    <a href="#/history" data-route="history"><span class="ico">▤</span>History</a>
+    <a href="#/settings" data-route="settings"><span class="ico">⚙</span>Settings</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>This app needs JavaScript to work.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

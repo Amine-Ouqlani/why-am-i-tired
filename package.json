@@ -1,0 +1,11 @@
+{
+  "name": "why-am-i-tired",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Balance Week well-being app (PWA). No dependencies; package.json only enables ES modules for the tests.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "start": "python -m http.server 8767"
+  }
+}

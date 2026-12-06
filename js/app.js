@@ -1,0 +1,74 @@
+// Entry point: a tiny hash router (#/home, #/checkin?date=..., ...).
+// Each screen lives in js/views/ and exports render(root, params).
+// render() may return a cleanup function (e.g. to stop a timer when leaving the screen).
+
+import { hasConsent, getSettings } from './store.js';
+import * as onboarding from './views/onboarding.js';
+import * as home from './views/home.js';
+import * as checkin from './views/checkin.js';
+import * as history from './views/history.js';
+import * as breathe from './views/breathe.js';
+import * as help from './views/help.js';
+import * as settings from './views/settings.js';
+import * as lock from './views/lock.js';
+import * as insights from './views/insights.js';
+import * as tools from './views/tools.js';
+import * as goodthings from './views/goodthings.js';
+import { startReminders } from './reminders.js';
+
+const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings };
+
+let cleanup = null;
+
+function parseHash() {
+  const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  return { name: path || 'home', params: Object.fromEntries(new URLSearchParams(query)) };
+}
+
+function isLocked() {
+  return Boolean(getSettings().pinHash) && sessionStorage.getItem('unlocked') !== '1';
+}
+
+function showChrome(visible) {
+  document.getElementById('topbar').hidden = !visible;
+  document.getElementById('bottomnav').hidden = !visible;
+}
+
+function router() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  const root = document.getElementById('view');
+  let { name, params } = parseHash();
+
+  // Gatekeepers: consent first (F1), then the optional PIN (F16).
+  // The help page stays reachable even when locked.
+  if (!hasConsent()) {
+    showChrome(false);
+    cleanup = onboarding.render(root, params) || null;
+    return;
+  }
+  if (isLocked() && name !== 'help') {
+    showChrome(false);
+    cleanup = lock.render(root, params) || null;
+    return;
+  }
+
+  const view = ROUTES[name] || home;
+  if (!ROUTES[name]) name = 'home';
+  showChrome(true);
+  document.querySelectorAll('#bottomnav a').forEach(a =>
+    a.classList.toggle('active', a.dataset.route === name));
+  root.scrollTo?.(0, 0);
+  window.scrollTo(0, 0);
+  cleanup = view.render(root, params) || null;
+}
+
+window.addEventListener('hashchange', router);
+router();
+startReminders();
+
+// Offline support (PWA). Not available when opened as a file:// page.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker not registered', err));
+}
+// Ask the browser not to clear our data when the phone is low on storage.
+navigator.storage?.persist?.();
