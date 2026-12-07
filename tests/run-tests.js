@@ -8,7 +8,7 @@ import {
   bedtimeSpread, anonymousSummary, byDate, MIN_DAYS_TOTAL, examComparison,
 } from '../js/insights.js';
 import {
-  bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders, smartWake,
+  bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders,
 } from '../js/schedule.js';
 import {
   diagnose, energyCurve, balanceScore, currentStreak, bestStreak, earnedBadges,
@@ -38,23 +38,6 @@ const START = '2027-02-01'; // a Monday
 const TODAY = addDays(START, 19);
 
 console.log('util');
-{
-  const at = (d, hm) => new Date(`2027-01-${d}T${hm}:00`).getTime();
-  test('smart alarm: last cycle end inside the window', () => {
-    // bed 23:00 -> asleep 23:15 -> cycles end 06:45 (5), 08:15 (6). Window 06:30–07:30 -> 06:45
-    const r = smartWake(at(10, '23:00'), '06:30', '07:30');
-    assert.equal(r.wakeMs, at(11, '06:45')); assert.equal(r.cycles, 5); assert.equal(r.onCycle, true);
-  });
-  test('smart alarm: no cycle in window -> end of window', () => {
-    const r = smartWake(at(10, '23:00'), '07:00', '07:30');
-    assert.equal(r.wakeMs, at(11, '07:30')); assert.equal(r.onCycle, false);
-  });
-  test('smart alarm: bed after midnight, window same day', () => {
-    // bed 00:30 -> asleep 00:45 -> 06:45 (4 cycles), 08:15 (5). Window 06:00–08:30 -> 08:15
-    const r = smartWake(at(11, '00:30'), '06:00', '08:30');
-    assert.equal(r.wakeMs, at(11, '08:15')); assert.equal(r.cycles, 5);
-  });
-}
 test('sleep across midnight', () => assert.equal(sleepMinutes('23:30', '07:00'), 450));
 test('sleep same day', () => assert.equal(sleepMinutes('01:00', '08:30'), 450));
 test('equal times = 0, not 24 h', () => assert.equal(sleepMinutes('07:00', '07:00'), 0));

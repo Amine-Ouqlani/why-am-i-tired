@@ -40,7 +40,6 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 | M8 French version (language chosen at first launch or in Settings) | done |
 | M8 "Talk to someone": a few questions point to the right person to contact | done |
 | M8 Accessibility: larger text, high contrast, less motion, skip link, screen-reader labels | done |
-| Smart alarm (bedside mode): wakes you at the end of a 90-min cycle inside your window, sunrise screen + rising sound | done – only while the app stays open, screen on |
 | M9 Group mode, tips wall, buddy, push notifications (Supabase) | next |
 
 ## Tests
@@ -49,7 +48,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 node tests/run-tests.js
 ```
 
-74 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
+71 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
 caffeine compared with the *next* night, comparison card, stress alert, weekly summary, anonymity of shared results, bedtime calculator, exam periods, study timer, which reminders are due).
 
 ## Run it on your computer

@@ -307,15 +307,3 @@ html.less-motion *, html.less-motion *::before, html.less-motion *::after { anim
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-
-/* Smart alarm – night screen: almost black, brightens like a sunrise (--sun from 0 to 1) */
-body.night-mode #topbar, body.night-mode #bottomnav { display: none !important; }
-.night { --sun: 0; position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
-  background: radial-gradient(circle at 50% 110%, rgb(calc(255 * var(--sun)) calc(170 * var(--sun)) calc(80 * var(--sun))) 0%, #000 calc(40% + 50% * var(--sun)));
-  color: rgb(calc(90 + 165 * var(--sun)) calc(90 + 165 * var(--sun)) calc(90 + 165 * var(--sun))); }
-.night-clock { font-size: 4.5rem; font-weight: 300; margin: 0; font-variant-numeric: tabular-nums; }
-.night-sub { margin: 0; opacity: .8; }
-.night-actions { display: flex; flex-direction: column; gap: .6rem; min-width: 220px; }
-.night .btn.ghost { color: inherit; border-color: currentColor; background: transparent; }
-.big-note { margin: .6rem 0 0; }
-.field { display: flex; flex-direction: column; gap: .25rem; flex: 1; }

@@ -25,11 +25,10 @@ import * as report from './views/report.js';
 import * as challenges from './views/challenges.js';
 import * as wrapped from './views/wrapped.js';
 import * as talk from './views/talk.js';
-import * as alarm from './views/alarm.js';
 import { startReminders } from './reminders.js';
 
 const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress,
-  planner, study, report, challenges, wrapped, talk, alarm };
+  planner, study, report, challenges, wrapped, talk };
 
 let cleanup = null;
 
