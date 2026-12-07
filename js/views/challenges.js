@@ -30,7 +30,7 @@ export function render(root) {
       <h2 class="section-title">${active ? 'Other challenges' : 'Choose a challenge'}</h2>
       <ul class="exp-list card">${Object.entries(CHALLENGES).map(([type, c]) => `
         <li><div><b>${c.icon} ${c.title}</b> ${seasonal(c.season, month) ? '<span class="tag">Now</span>' : ''}<br>
-          <span class="muted small">${c.goal} · ${c.season}</span></div>
+          <span class="muted small"><span>${c.goal}</span> · <span>${c.season}</span></span></div>
           ${active ? '' : `<button class="btn small start" data-type="${type}">Start</button>`}</li>`).join('')}</ul>
       ${active ? '<p class="muted small">One challenge at a time.</p>' : ''}
       ${past.length ? `<h2 class="section-title">Past challenges</h2><ul class="exp-list card">${past.map(c => `

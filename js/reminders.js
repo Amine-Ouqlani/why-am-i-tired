@@ -6,10 +6,12 @@ import { hasConsent, getSettings, getEntry, getExams, shownReminderIds, markRemi
 import { dueReminders, studyTimerState } from './schedule.js';
 import { timer, setLastPhase, setPendingFocus } from './timer.js';
 import { dateKey, toMinutes, toast, hhmm } from './util.js';
+import { tr } from './i18n.js';
 
 const TARGET = { checkin: '#/checkin', exam: '#/tools', winddown: '#/breathe', timer: '#/tools' };
 
 export async function notify(id, title, body) {
+  title = tr(title); body = tr(body);
   const url = TARGET[id] || '#/home';
   if ('Notification' in window && Notification.permission === 'granted') {
     try {

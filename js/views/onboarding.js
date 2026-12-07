@@ -4,6 +4,7 @@
 
 import { updateSettings } from '../store.js';
 import { navigate } from '../util.js';
+import { LANGS, getLang, setLang } from '../i18n.js';
 
 const SLIDES = [
   {
@@ -33,6 +34,8 @@ export function render(root) {
       const s = SLIDES[step];
       root.innerHTML = `
         <section class="onboard">
+          ${step === 0 ? `<div class="seg lang-pick" id="lang">${Object.entries(LANGS).map(([k, v]) =>
+            `<button type="button" data-lang="${k}" lang="${k}" translate="no" class="${getLang() === k ? 'sel' : ''}">${v}</button>`).join('')}</div>` : ''}
           <div class="onboard-icon" aria-hidden="true">${s.icon}</div>
           <h1>${s.title}</h1>
           <p>${s.text}</p>
@@ -41,6 +44,10 @@ export function render(root) {
           ${step > 0 ? '<button class="btn ghost wide" id="back">Back</button>' : ''}
         </section>`;
       root.querySelector('#next').onclick = () => { step++; draw(); };
+      root.querySelector('#lang')?.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-lang]');
+        if (b && b.dataset.lang !== getLang()) { setLang(b.dataset.lang); location.reload(); }
+      });
       root.querySelector('#back')?.addEventListener('click', () => { step--; draw(); });
       return;
     }

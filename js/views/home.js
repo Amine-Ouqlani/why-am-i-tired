@@ -156,14 +156,14 @@ export function render(root) {
 
       ${exam ? `<section class="card accent">
           <h2>📅 Exam tomorrow${exam.time ? ' at ' + esc(exam.time) : ''}</h2>
-          <p>${exam.label ? esc(exam.label) + '. ' : ''}Sleep helps memory more than one more hour of revision.
+          <p>${exam.label ? '<span translate="no">' + esc(exam.label) + '.</span> ' : ''}Sleep helps memory more than one more hour of revision.
              Aim to be in bed by <b>${settings.chosenBedtime || bedtimeOptions(settings.wakeTime)[1].bedtime}</b>.</p>
           <a class="btn small" href="#/tools">Bedtime calculator</a>
         </section>` : ''}
 
       ${goodThing ? `<section class="card soft">
           <h2>✿ A good moment from ${esc(fmtDate(goodThing.date, { day: 'numeric', month: 'long' }))}</h2>
-          <p>“${esc(goodThing.goodThing)}”</p>
+          <p>“<span translate="no">${esc(goodThing.goodThing)}</span>”</p>
           <a class="btn small ghost" href="#/goodthings">See all my good things</a>
         </section>` : ''}
 

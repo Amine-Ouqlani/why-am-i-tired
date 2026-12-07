@@ -4,8 +4,9 @@
 import { allEntries, getStudyBlocks, getExperiments, getSettings } from '../store.js';
 import { wrapped, semesterRange } from '../study.js';
 import { esc, dateKey, parseKey } from '../util.js';
+import { tr, locale } from '../i18n.js';
 
-const monthName = m => parseKey(m + '-01').toLocaleDateString('en-GB', { month: 'long' });
+const monthName = m => parseKey(m + '-01').toLocaleDateString(locale(), { month: 'long' });
 
 function slidesFor(w, label) {
   const s = [
@@ -31,8 +32,8 @@ function shareImage(w, label) {
   const grad = g.createLinearGradient(0, 0, 1080, 1350); grad.addColorStop(0, '#1F3A5F'); grad.addColorStop(1, '#2E7D5B');
   g.fillStyle = grad; g.fillRect(0, 0, 1080, 1350);
   g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.font = 'bold 64px system-ui, sans-serif'; g.fillText('My semester', 540, 150);
-  g.font = '40px system-ui, sans-serif'; g.fillText(label, 540, 215);
+  g.font = 'bold 64px system-ui, sans-serif'; g.fillText(tr('My semester'), 540, 150);
+  g.font = '40px system-ui, sans-serif'; g.fillText(tr(label), 540, 215);
   const rows = [
     ['Check-ins', `${w.days}`], ['Sleep a night', `${w.avgSleep ?? '–'} h`],
     ...(w.studyHours ? [['Focused study', `${w.studyHours} h`]] : []),
@@ -44,11 +45,11 @@ function shareImage(w, label) {
   rows.forEach(([k, v], i) => {
     const y = 340 + i * 125;
     g.globalAlpha = .15; g.fillRect(120, y - 70, 840, 100); g.globalAlpha = 1;
-    g.textAlign = 'left'; g.font = '40px system-ui, sans-serif'; g.fillText(k, 160, y);
-    g.textAlign = 'right'; g.font = 'bold 46px system-ui, sans-serif'; g.fillText(v.length > 22 ? v.slice(0, 21) + '…' : v, 920, y);
+    g.textAlign = 'left'; g.font = '40px system-ui, sans-serif'; g.fillText(tr(k), 160, y);
+    g.textAlign = 'right'; g.font = 'bold 46px system-ui, sans-serif'; v = tr(v); g.fillText(v.length > 22 ? v.slice(0, 21) + '…' : v, 920, y);
   });
   g.textAlign = 'center'; g.font = '34px system-ui, sans-serif';
-  g.fillText('Why am I tired? · Balance Week', 540, 1290);
+  g.fillText(tr('Why am I tired? · Balance Week'), 540, 1290);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 
@@ -80,12 +81,14 @@ export function render(root) {
           <p class="story-note">The image only has totals and averages. No journal, no good things.</p>` : ''}
       </div>
       <a class="btn ghost" href="#/progress">Close</a>`;
-    root.querySelector('#story').onclick = ev => { if (ev.target.closest('button')) return; if (i < slides.length - 1) { i++; draw(); } };
+    const story = root.querySelector('#story');
+    story.onclick = ev => { if (ev.target.closest('button')) return; if (i < slides.length - 1) { i++; draw(); root.querySelector('#story').focus(); } };
+    story.onkeydown = ev => { if ((ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowRight') && !ev.target.closest('button')) { ev.preventDefault(); story.click(); } };
     root.querySelector('#again')?.addEventListener('click', () => { i = 0; draw(); });
     root.querySelector('#share')?.addEventListener('click', async () => {
       const blob = await shareImage(w, range.label);
       const file = new File([blob], 'my-semester.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My semester' }); } catch { /* cancelled */ } return; }
+      if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: tr('My semester') }); } catch { /* cancelled */ } return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-semester.png'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     });

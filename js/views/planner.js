@@ -50,7 +50,7 @@ export function render(root) {
           <h2>${i === 0 ? 'This week' : i === 1 ? 'Next week' : 'Week of ' + esc(fmtDate(w.from, { day: 'numeric', month: 'short' }))}
             ${w.heavy ? '<span class="tag">Heavy</span>' : ''}</h2>
           ${w.items.length ? `<ul class="exam-list">${w.items.map(x => `
-            <li><div>${PLAN_TYPES[x.type].icon} <b>${esc(x.label || PLAN_TYPES[x.type].label)}</b><br>
+            <li><div>${PLAN_TYPES[x.type].icon} <b ${x.label ? 'translate="no"' : ''}>${esc(x.label || PLAN_TYPES[x.type].label)}</b><br>
               <span class="muted small">${esc(fmtDate(x.date))}${x.time ? ' · ' + x.time : ''}</span></div>
               ${x.type === 'exam' ? '<a class="btn small ghost" href="#/tools">Edit</a>'
                 : `<button class="btn small ghost" data-del="${x.id}" aria-label="Delete">✕</button>`}</li>`).join('')}</ul>`

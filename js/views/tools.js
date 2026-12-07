@@ -63,7 +63,7 @@ export function render(root) {
         <h2>📅 My exams</h2>
         ${exams.length ? `<ul class="exam-list">${exams.map(e => `
           <li><div><b>${esc(fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' }))}${e.time ? ' · ' + e.time : ''}</b>
-            ${e.label ? `<br><span class="muted small">${esc(e.label)}</span>` : ''}</div>
+            ${e.label ? `<br><span class="muted small" translate="no">${esc(e.label)}</span>` : ''}</div>
             <button class="btn small ghost" data-del="${e.id}" aria-label="Delete this exam">✕</button></li>`).join('')}</ul>`
           : '<p class="muted">No upcoming exam. Add your exam dates: the app will remind you to sleep well the night before, and compare your exam weeks with normal weeks.</p>'}
         <form id="examForm" class="form">

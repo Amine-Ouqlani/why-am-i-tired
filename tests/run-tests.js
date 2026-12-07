@@ -372,5 +372,29 @@ test('wrapped totals and semester range', () => {
   assert.equal(semesterRange('2027-03-15').from, '2027-02-01');
 });
 
+console.log('M8: French translation');
+{
+  const saved = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => 'fr', setItem() {} };
+  const { tr } = await import('../js/i18n.js');
+  test('exact sentence', () => assert.equal(tr('Check-in saved. Thank you!'), 'Bilan enregistré. Merci !'));
+  test('single words only when alone ("no" inside a sentence is kept)', () => {
+    assert.equal(tr('No'), 'Non');
+    assert.equal(tr('Start'), 'Commencer');
+    assert.ok(!tr('No account, no advertising, no tracking.').includes('non'));
+  });
+  test('numbers are copied, decimals get a comma', () =>
+    assert.equal(tr('Mood 4/5 · Stress 2/5 · Sleep quality 3.5/5'), 'Humeur 4/5 · Stress 2/5 · Qualité du sommeil 3,5/5'));
+  test('nested text is translated too', () =>
+    assert.equal(tr('On the 6 days with caffeine after 16:00, your sleep quality was 2.5/5. On the 9 days without, it was 4/5.'),
+      'Les 6 jours avec de la caféine après 16:00, qualité du sommeil : 2,5/5 en moyenne. Les 9 jours sans : 4/5.'));
+  test('the most specific pattern wins', () =>
+    assert.equal(tr('/100 · Good balance · week of 30 Nov'), '/100 · Bon équilibre · semaine du 30 Nov'));
+  test('line breaks from the source code are ignored', () =>
+    assert.equal(tr('Remind me to wind down 30 minutes before\n      my bedtime (22:45)'), 'Me rappeler de me détendre 30 minutes avant mon coucher (22:45)'));
+  test('unknown text stays as it is', () => assert.equal(tr('Zorglub'), 'Zorglub'));
+  globalThis.localStorage = saved;
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -1,3 +1,5 @@
+import { locale, tr } from './i18n.js';
+
 // Small helpers used everywhere: dates, times, HTML escaping, toasts.
 
 // Escape user text before putting it in HTML (prevents broken pages / injection).
@@ -32,7 +34,7 @@ export function daysBetween(a, b) {
 }
 
 export function fmtDate(key, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
-  return parseKey(key).toLocaleDateString('en-GB', opts);
+  return parseKey(key).toLocaleDateString(locale(), opts);
 }
 
 // ---- Times are stored as "HH:MM" strings ----
@@ -62,7 +64,7 @@ export function fmtDuration(min) {
 // ---- Small UI helpers ----
 export function toast(message, ms = 2500) {
   const el = document.getElementById('toast');
-  el.textContent = message;
+  el.textContent = tr(message);
   el.classList.add('show');
   clearTimeout(toast._t);
   toast._t = setTimeout(() => el.classList.remove('show'), ms);

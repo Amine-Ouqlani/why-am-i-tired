@@ -11,7 +11,7 @@ export function render(root) {
     ${items.length
       ? `<ul class="good-list">${items.map(e => `
           <li><span class="muted small">${esc(fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
-              <p>“${esc(e.goodThing)}”</p></li>`).join('')}</ul>`
+              <p>“<span translate="no">${esc(e.goodThing)}</span>”</p></li>`).join('')}</ul>`
       : '<p class="card soft">Nothing yet. Each evening, the check-in lets you write one good thing about your day.</p>'}
     <a class="btn ghost" href="#/tools">Back to tools</a>`;
 }

@@ -4,12 +4,31 @@ import { getSettings, updateSettings, toCSV, deleteAll, checkinCount, allEntries
 import { anonymousSummary } from '../insights.js';
 import { esc, dateKey, toast, navigate } from '../util.js';
 import { PIN_SUPPORTED, hashPin, validPin } from '../pin.js';
+import { LANGS, getLang, setLang, locale } from '../i18n.js';
+import { getDisplay, setDisplay, TEXT_SIZES } from '../display.js';
 
 export function render(root) {
   function draw() {
     const s = getSettings();
     root.innerHTML = `
       <h1>Settings</h1>
+
+      <section class="card">
+        <h2>Language</h2>
+        <div class="seg" id="lang">${Object.entries(LANGS).map(([k, v]) =>
+          `<button type="button" data-lang="${k}" lang="${k}" translate="no" class="${getLang() === k ? 'sel' : ''}">${v}</button>`).join('')}</div>
+      </section>
+
+      <section class="card">
+        <h2>Display</h2>
+        <p class="small">Text size</p>
+        <div class="seg" id="textSize">${Object.entries(TEXT_SIZES).map(([k, v]) =>
+          `<button type="button" data-size="${k}" class="${getDisplay().size === k ? 'sel' : ''}">${v}</button>`).join('')}</div>
+        <label class="check"><input type="checkbox" id="contrast" ${getDisplay().contrast ? 'checked' : ''}>
+          <span>High contrast</span></label>
+        <label class="check"><input type="checkbox" id="lessMotion" ${getDisplay().lessMotion ? 'checked' : ''}>
+          <span>Less motion (no animations)</span></label>
+      </section>
 
       <section class="card">
         <h2>Profile</h2>
@@ -81,11 +100,24 @@ export function render(root) {
           <li>All your answers stay on this phone. Nothing is sent to a server.</li>
           <li>No account, no advertising, no tracking.</li>
           <li>This app is a well-being tool, not a medical device. It never gives a diagnosis.</li>
-          <li>Consent given on ${s.consentDate ? new Date(s.consentDate).toLocaleDateString('en-GB') : '–'}.</li>
+          <li>Consent given on ${s.consentDate ? new Date(s.consentDate).toLocaleDateString(locale()) : '–'}.</li>
         </ul>
       </section>
-      <p class="muted small center">Why am I tired? · Balance Week · version 0.7 (milestone M7)</p>`;
+      <p class="muted small center">Why am I tired? · Balance Week · version 0.8 (milestone M8)</p>`;
 
+    root.querySelector('#lang').onclick = ev => {
+      const b = ev.target.closest('[data-lang]');
+      if (!b || b.dataset.lang === getLang()) return;
+      setLang(b.dataset.lang);
+      location.reload();
+    };
+    root.querySelector('#textSize').onclick = ev => {
+      const b = ev.target.closest('[data-size]'); if (!b) return;
+      setDisplay({ size: b.dataset.size });
+      root.querySelectorAll('#textSize button').forEach(x => x.classList.toggle('sel', x === b));
+    };
+    root.querySelector('#contrast').onchange = ev => setDisplay({ contrast: ev.target.checked });
+    root.querySelector('#lessMotion').onchange = ev => setDisplay({ lessMotion: ev.target.checked });
     root.querySelector('#profile').onsubmit = (ev) => {
       ev.preventDefault();
       const f = new FormData(ev.target);

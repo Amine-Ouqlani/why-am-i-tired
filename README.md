@@ -37,8 +37,10 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 | M7 Monthly report (what your good days had in common), printable / save as PDF | done |
 | M7 Challenges: 6 themed 7-day goals, checked automatically (win 5 days out of 7) | done |
 | M7 "Wrapped" semester recap (story slides + shareable image with totals only) | done |
-| M8 French, "Talk to someone" path, accessibility | next |
-| M9 Group mode, tips wall, buddy, push notifications (Supabase) | planned |
+| M8 French version (language chosen at first launch or in Settings) | done |
+| M8 "Talk to someone": a few questions point to the right person to contact | done |
+| M8 Accessibility: larger text, high contrast, less motion, skip link, screen-reader labels | done |
+| M9 Group mode, tips wall, buddy, push notifications (Supabase) | next |
 
 ## Tests
 
@@ -46,7 +48,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 node tests/run-tests.js
 ```
 
-64 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
+71 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
 caffeine compared with the *next* night, comparison card, stress alert, weekly summary, anonymity of shared results, bedtime calculator, exam periods, study timer, which reminders are due).
 
 ## Run it on your computer
@@ -78,6 +80,9 @@ js/timer.js           study-timer state (kept while you change screen)
 js/reminders.js       checks reminders every 30 s, shows a notification or an in-app message
 js/wellbeing.js       diagnosis, energy curve, Balance score, streaks and badges (pure functions)
 js/study.js           planner load, study and focus stats, monthly report, challenges, Wrapped (pure functions)
+js/i18n.js           translation engine: English text in the code, French from js/lang/fr.js
+js/lang/fr.js        French dictionary
+js/display.js        text size, high contrast, less motion
 js/insights.js        the "intelligence": rules R1–R7, comparisons, stress alert, weekly summary (pure functions, tested)
 js/views/*.js         one file per screen; each exports render(root, params)
 js/views/cards.js     shared pieces: comparison card, weekly summary, stress message

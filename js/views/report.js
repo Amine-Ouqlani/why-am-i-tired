@@ -3,9 +3,10 @@
 import { allEntries, getStudyBlocks, getSettings } from '../store.js';
 import { monthReport } from '../study.js';
 import { esc, dateKey, fmtDate, parseKey } from '../util.js';
+import { locale } from '../i18n.js';
 
 const shift = (month, n) => { const d = parseKey(month + '-01'); d.setMonth(d.getMonth() + n); return dateKey(d).slice(0, 7); };
-const monthName = m => parseKey(m + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const monthName = m => parseKey(m + '-01').toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 const short = d => esc(fmtDate(d, { weekday: 'short', day: 'numeric' }));
 
 export function render(root, params) {

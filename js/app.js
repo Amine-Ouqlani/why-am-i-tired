@@ -3,6 +3,8 @@
 // render() may return a cleanup function (e.g. to stop a timer when leaving the screen).
 
 import { hasConsent, getSettings } from './store.js';
+import { startTranslation } from './i18n.js';
+import { applyDisplay } from './display.js';
 import * as onboarding from './views/onboarding.js';
 import * as home from './views/home.js';
 import * as checkin from './views/checkin.js';
@@ -22,10 +24,11 @@ import * as study from './views/study.js';
 import * as report from './views/report.js';
 import * as challenges from './views/challenges.js';
 import * as wrapped from './views/wrapped.js';
+import * as talk from './views/talk.js';
 import { startReminders } from './reminders.js';
 
 const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress,
-  planner, study, report, challenges, wrapped };
+  planner, study, report, challenges, wrapped, talk };
 
 let cleanup = null;
 
@@ -64,13 +67,18 @@ function router() {
   const view = ROUTES[name] || home;
   if (!ROUTES[name]) name = 'home';
   showChrome(true);
-  document.querySelectorAll('#bottomnav a').forEach(a =>
-    a.classList.toggle('active', a.dataset.route === name));
+  document.querySelectorAll('#bottomnav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.route === name);
+    if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  root.focus({ preventScroll: true }); // screen readers start reading the new screen
   root.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
   cleanup = view.render(root, params) || null;
 }
 
+applyDisplay();
+startTranslation();
 window.addEventListener('hashchange', router);
 router();
 startReminders();

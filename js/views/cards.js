@@ -50,7 +50,7 @@ export function summaryCard(s, { dismissible = false } = {}) {
         <li><span>Days with friends</span><b>${s.socialDays}</b></li>
         <li><span>Best day</span><b>${esc(fmtDate(s.bestDay, { weekday: 'long' }))}</b></li>
       </ul>
-      ${s.goodThing ? `<p>One good thing this week: “${esc(s.goodThing)}”</p>` : ''}
+      ${s.goodThing ? `<p>One good thing this week: “<span translate="no">${esc(s.goodThing)}</span>”</p>` : ''}
       ${dismissible ? '<button class="btn small ghost" id="dismissSummary">Close</button>' : ''}
     </section>`;
 }
@@ -64,7 +64,7 @@ export function stressAlertCard() {
       <p><b>A tip:</b> take a real break today. A walk, a meal with someone, or a few minutes of slow breathing.</p>
       <div class="row">
         <a class="btn primary small" href="#/breathe">Breathe now</a>
-        <a class="btn small" href="#/help">Talk to someone</a>
+        <a class="btn small" href="#/talk">Talk to someone</a>
         <button class="btn small ghost" id="closeAlert">Close</button>
       </div>
     </section>`;

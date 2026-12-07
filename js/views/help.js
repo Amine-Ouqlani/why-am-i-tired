@@ -9,6 +9,7 @@ export function render(root) {
     <h1>Need help?</h1>
     <p>If you feel overwhelmed, you don't have to deal with it alone. Talking to someone helps.</p>
     <p class="card warn"><b>If you or someone else is in immediate danger, call 15 or 112 now.</b></p>
+    <a class="btn primary wide" href="#/talk">Not sure who to talk to? Find the right person</a>
     ${HELP_CONTACTS.map(c => `
       <section class="card contact">
         <h2>${esc(c.name)}</h2>

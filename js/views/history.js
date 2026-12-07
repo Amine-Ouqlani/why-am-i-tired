@@ -33,7 +33,11 @@ function chartSVG(values, min, max, labels) {
   const lines = segments.map(s => `<polyline points="${s.join(' ')}" class="line"/>`).join('');
   const dots = values.map((v, i) => v == null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="dot"/>`).join('');
 
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">
+  const known = values.filter(v => v != null);
+  const summary = known.length
+    ? `${known.length} values from ${labels[0]} to ${labels[1]}. Lowest ${Math.min(...known).toFixed(1)}, highest ${Math.max(...known).toFixed(1)}, latest ${known[known.length - 1].toFixed(1)}.`
+    : 'No data';
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${summary}">
     ${grid}${lines}${dots}
     <text x="${P}" y="${H - 4}" class="axis">${labels[0]}</text>
     <text x="${W - P}" y="${H - 4}" class="axis" text-anchor="end">${labels[1]}</text>
@@ -96,7 +100,7 @@ export function render(root, params) {
             <li>Mood ${e.mood ?? '–'}/5 · Stress ${e.stress ?? '–'}/5</li>
             <li>Caffeine: ${e.lastCaffeine ? 'last at ' + e.lastCaffeine : 'none'} · Water: ${e.water} glasses</li>
             <li>Regular meals: ${yn(e.regularMeals)} · Active: ${yn(e.active)} · Time with someone: ${yn(e.social)}</li>
-            ${e.goodThing ? `<li>Good thing: “${esc(e.goodThing)}”</li>` : ''}
+            ${e.goodThing ? `<li>Good thing: “<span translate="no">${esc(e.goodThing)}</span>”</li>` : ''}
           </ul>` : '<p class="muted">No check-in this day.</p>'}
         ${editable ? `<a class="btn small" href="#/checkin?date=${d}">${e.checkinDone ? 'Edit' : 'Fill in'} this day</a>` : ''}
       </div>`;
