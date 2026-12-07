@@ -1,7 +1,8 @@
 // F4 – Home screen: today's status, sleep buttons (F3), quick buttons (F2), observation counter (F5).
 
-import { getEntry, updateEntry, getSettings, updateSettings, checkinCount, allEntries, activeExperiment, getExams } from '../store.js';
+import { getEntry, updateEntry, getSettings, updateSettings, checkinCount, allEntries, activeExperiment, getExams, logEnergy } from '../store.js';
 import { examTomorrow, bedtimeOptions } from '../schedule.js';
+import { currentStreak, balanceScore, scoreLabel } from '../wellbeing.js';
 import { esc, dateKey, daysBetween, hhmm, sleepMinutes, fmtDuration, fmtDate, toast } from '../util.js';
 import { OBSERVATION_DAYS } from '../config.js';
 import { EXPERIMENTS, stressAlertDue, weeklySummary, summaryWeekFor, byDate } from '../insights.js';
@@ -49,6 +50,11 @@ export function render(root) {
     }
     const showAlert = alertVisible;
 
+    // M6: streak, energy taps today, Balance score of the summarised week.
+    const streak = currentStreak(entries, today);
+    const taps = entry.energy || [];
+    const score = balanceScore(entries, week);
+
     // F9: exam tomorrow. F11: on a low-mood day, bring back one good thing written earlier.
     const exam = examTomorrow(getExams(), today);
     const goods = entries.filter(e => e.goodThing && e.date !== today);
@@ -63,10 +69,18 @@ export function render(root) {
         ${entry.checkinDone
           ? `<h2>✓ Today's check-in is done</h2>
              <p class="muted">Mood ${entry.mood}/5 · Stress ${entry.stress}/5 · Sleep quality ${entry.sleepQuality}/5</p>
+             ${streak >= 2 ? `<p>🔥 <b>${streak} days</b> in a row</p>` : ''}
              <a class="btn ghost" href="#/checkin">Edit</a>`
           : `<h2>Today's check-in</h2>
              <p class="muted">About 30 seconds. Best done in the evening.</p>
-             <a class="btn primary" href="#/checkin">Start check-in</a>`}
+             <a class="btn primary" href="#/checkin">Start check-in</a>
+             ${streak >= 2 ? `<p class="small">🔥 ${streak}-day streak: keep it going tonight!</p>` : ''}`}
+      </section>
+
+      <section class="card why">
+        <h2>Feeling tired today?</h2>
+        <p class="muted">Get the most likely reasons from your last 3 days.</p>
+        <a class="btn primary" href="#/why">Why am I tired?</a>
       </section>
 
       <section class="card">
@@ -101,6 +115,18 @@ export function render(root) {
         </div>
       </section>
 
+      <section class="card">
+        <h2>Energy right now</h2>
+        <div class="seg energy" id="energy">
+          <button type="button" data-level="1">😩<small>Tired</small></button>
+          <button type="button" data-level="2">😐<small>OK</small></button>
+          <button type="button" data-level="3">⚡<small>Full of energy</small></button>
+        </div>
+        <p class="muted small">${taps.length
+          ? `Logged ${taps.length} time${taps.length > 1 ? 's' : ''} today (last at ${taps[taps.length - 1].time}).`
+          : 'Tap 2–3 times a day (morning, afternoon, evening) to find your energy peaks.'}</p>
+      </section>
+
       ${active
         ? `<section class="card soft">
              <h2>Experiment: ${EXPERIMENTS[active.type].title}</h2>
@@ -130,11 +156,20 @@ export function render(root) {
 
       ${summary ? summaryCard(summary, { dismissible: true }) : ''}
 
+      ${score.enough ? `<section class="card">
+          <h2>Balance score</h2>
+          <p><span class="score-big">${score.score}</span><span class="muted">/100 · ${scoreLabel(score.score)}</span></p>
+          <p class="muted small">Week of ${esc(fmtDate(week, { day: 'numeric', month: 'short' }))}. To improve: ${score.weakest.label.toLowerCase()}.</p>
+          <a class="btn small ghost" href="#/progress">Details and badges</a>
+        </section>` : ''}
+
       <section class="card">
         <h2>Tools</h2>
         <div class="row">
           <a class="btn" href="#/breathe">◯ Breathe</a>
           <a class="btn" href="#/tools">📚 Study timer, exams, bedtime</a>
+          <a class="btn" href="#/journal">📓 Journal</a>
+          <a class="btn" href="#/progress">🏅 Progress</a>
         </div>
       </section>`;
 
@@ -164,6 +199,12 @@ export function render(root) {
     });
     root.querySelector('#cancelNight')?.addEventListener('click', () => {
       updateSettings({ pendingBedtime: null });
+      draw();
+    });
+    root.querySelector('#energy').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-level]'); if (!b) return;
+      logEnergy(today, hhmm(), Number(b.dataset.level));
+      toast('Energy logged');
       draw();
     });
     root.querySelector('#water').onclick = () => { updateEntry(today, { water: entry.water + 1 }); draw(); };

@@ -10,6 +10,9 @@ import {
 import {
   bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders,
 } from '../js/schedule.js';
+import {
+  diagnose, energyCurve, balanceScore, currentStreak, bestStreak, earnedBadges,
+} from '../js/wellbeing.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -252,6 +255,73 @@ test('never more than 3 per day', () => {
 });
 test('disabled reminders never fire', () => {
   assert.equal(rem({ settings: { ...baseSettings, checkinReminder: false, examReminder: false, windDown: false } }).length, 0);
+});
+
+console.log('M6: new rules R8, R9');
+test('R8 phone in bed lowers sleep quality -> noPhoneBed', () => {
+  const es = days(START, 20, (d, i) => entry(d, { phoneInBed: i % 2 === 0, sleepQuality: i % 2 === 0 ? 2 : 4 }));
+  const r = getSuggestions(es, addDays(START, 19));
+  assert.ok(r.suggestions.some(s => s.experiment === 'noPhoneBed' && s.rule === 'R8'));
+});
+test('R9 compares a long nap with the NEXT night', () => {
+  // Long nap on even days; the following (odd) day has bad sleep quality.
+  const es = days(START, 20, (d, i) => entry(d, { napMinutes: i % 2 === 0 ? 90 : 0, sleepQuality: i % 2 === 1 ? 2 : 4 }));
+  const r = getSuggestions(es, addDays(START, 19));
+  assert.ok(r.suggestions.some(s => s.experiment === 'shortNaps'));
+});
+
+console.log('M6: diagnosis');
+test('no data -> not enough', () => assert.equal(diagnose([], TODAY).enough, false));
+test('short last night comes first', () => {
+  const es = [entry(addDays(TODAY, -1)), entry(TODAY, { bedtime: '02:30', wakeTime: '07:00' })];
+  assert.equal(diagnose(es, TODAY).reasons[0].id, 'shortNight');
+});
+test('late caffeine yesterday is found', () => {
+  const es = [entry(addDays(TODAY, -1), { lastCaffeine: '18:30' }), entry(TODAY)];
+  assert.ok(diagnose(es, TODAY).reasons.some(r => r.id === 'lateCaffeine'));
+});
+test('balanced days -> no reason, at most 3 reasons otherwise', () => {
+  assert.equal(diagnose([entry(addDays(TODAY, -1)), entry(TODAY)], TODAY).reasons.length, 0);
+  const bad = { bedtime: '03:00', wakeTime: '07:00', sleepQuality: 1, stress: 5, active: false, regularMeals: false, water: 1, phoneInBed: true };
+  const es = [0, 1, 2].map(i => entry(addDays(TODAY, -i), bad));
+  assert.equal(diagnose(es, TODAY).reasons.length, 3);
+});
+test('irregular bedtimes are found (23:00 vs 02:00)', () => {
+  const es = [entry(addDays(TODAY, -1), { bedtime: '23:00' }), entry(TODAY, { bedtime: '02:00', wakeTime: '10:00' })];
+  assert.ok(diagnose(es, TODAY).reasons.some(r => r.id === 'irregular'));
+});
+
+console.log('M6: energy, score, streaks, badges');
+test('energy curve finds the best part of the day', () => {
+  const es = days(START, 4, d => entry(d, { energy: [{ time: '09:00', level: 3 }, { time: '15:00', level: 1 }] }));
+  const c = energyCurve(es);
+  assert.equal(c.best.id, 'morning');
+  assert.equal(c.slots.find(s => s.id === 'afternoon').avg, 1);
+});
+test('energy taps after midnight count as evening', () => {
+  const c = energyCurve([entry(START, { energy: [{ time: '01:30', level: 2 }] })], 1);
+  assert.equal(c.slots.find(s => s.id === 'evening').count, 1);
+});
+test('Balance score needs 4 days, perfect week = 100', () => {
+  assert.equal(balanceScore(days(START, 3, d => entry(d)), START).enough, false);
+  const perfect = days(START, 7, d => entry(d, { sleepQuality: 5, mood: 5, stress: 1 }));
+  assert.equal(balanceScore(perfect, START).score, 100);
+});
+test('Balance score: bad week is low and names the weakest part', () => {
+  const bad = days(START, 7, d => entry(d, { bedtime: '02:00', wakeTime: '07:00', sleepQuality: 2, stress: 4, mood: 2, social: false, active: false }));
+  const s = balanceScore(bad, START);
+  assert.ok(s.score < 40, 'score ' + s.score);
+  assert.ok(['social', 'activity', 'duration'].includes(s.weakest.id));
+});
+test('streak counts up to yesterday, best streak over history', () => {
+  const es = [...days(START, 5, d => entry(d)), ...days(addDays(START, 7), 3, d => entry(d))];
+  assert.equal(currentStreak(es, addDays(START, 10)), 3);   // yesterday ends a 3-day run
+  assert.equal(currentStreak(es, addDays(START, 12)), 0);   // gap of one day
+  assert.equal(bestStreak(es), 5);
+});
+test('badges: first, one week, insights unlocked', () => {
+  const b = Object.fromEntries(earnedBadges(days(START, 14, d => entry(d)), [], TODAY).map(x => [x.id, x.earned]));
+  assert.equal(b.first, true); assert.equal(b.streak7, true); assert.equal(b.unlock, true); assert.equal(b.streak30, false);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

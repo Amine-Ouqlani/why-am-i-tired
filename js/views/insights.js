@@ -7,6 +7,7 @@ import {
 import { dateKey, daysBetween, toast } from '../util.js';
 import { comparisonCard, summaryCard } from './cards.js';
 import { examPeriodDays } from '../schedule.js';
+import { energyCurve } from '../wellbeing.js';
 
 export function render(root) {
   function draw() {
@@ -84,13 +85,28 @@ export function render(root) {
       </section>`;
     }
 
+    // #8: energy curve (needs 3 taps in at least 2 parts of the day).
+    const curve = energyCurve(entries);
+    const energyHTML = curve.total ? `<section class="card">
+        <h2>⚡ Your energy during the day</h2>
+        <div class="energy-curve">${curve.slots.map(s => `
+          <div><span class="col" style="height:${s.avg ? Math.round((s.avg - 1) / 2 * 50 + 10) : 0}%"></span>
+          <b>${s.avg ?? '–'}</b><small class="muted">${s.label}<br>${s.count} taps</small></div>`).join('')}</div>
+        <p class="small">${curve.best
+          ? `You usually have the most energy in the <b>${curve.best.label.toLowerCase()}</b>: plan your hardest work then.`
+          : 'Log your energy from Home a few times in the morning, afternoon and evening to see your peak.'}</p>
+        <p class="muted small">1 = tired, 2 = OK, 3 = full of energy.</p>
+      </section>` : '';
+
     root.innerHTML = `
       <h1>Insights</h1>
+      <a class="btn wide" href="#/why">Why am I tired today?</a>
       <p class="muted small">Patterns in your own data, not medical advice. A pattern is not a proof: the experiment is how you test it.</p>
       ${activeHTML}
       ${suggestionsHTML}
       ${chooserHTML}
       ${finished.length ? `<h2 class="section-title">Your results</h2>${finished.map(x => comparisonCard(x, compareExperiment(x, map))).join('')}` : ''}
+      ${energyHTML}
       ${examHTML}
       ${summary ? summaryCard(summary) : ''}`;
 

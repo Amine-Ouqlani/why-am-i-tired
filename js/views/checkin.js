@@ -12,6 +12,9 @@ const SCALES = [
   { field: 'stress', label: 'Your stress today', faces: ['😌', '🙂', '😐', '😟', '😰'], low: 'Calm', high: 'Very stressed' },
 ];
 
+const SPORTS = ['', 'Walking', 'Running', 'Cycling', 'Gym', 'Team sport', 'Swimming', 'Dance', 'Climbing', 'Other'];
+const NAPS = [[0, 'No'], [20, '~20 min'], [45, '~45 min'], [90, '1h30+']];
+
 const YES_NO = [
   { field: 'regularMeals', label: 'Did you eat regular meals today?' },
   { field: 'active', label: 'Were you physically active today? (walk, sport, 20 min+)' },
@@ -48,6 +51,14 @@ export function render(root, params) {
         </div>
       </fieldset>
 
+      <fieldset class="group">
+        <legend>Did you use your phone in bed last night?</legend>
+        <div class="seg" data-field="phoneInBed">
+          <button type="button" data-value="true" class="${e.phoneInBed === true ? 'sel' : ''}">Yes</button>
+          <button type="button" data-value="false" class="${e.phoneInBed === false ? 'sel' : ''}">No</button>
+        </div>
+      </fieldset>
+
       ${SCALES.map(s => `
         <fieldset class="group">
           <legend>${s.label}</legend>
@@ -80,6 +91,25 @@ export function render(root, params) {
           </div>
         </fieldset>`).join('')}
 
+      <fieldset class="group sport" ${e.active === true ? '' : 'hidden'}>
+        <legend>What did you do? <span class="muted">(optional)</span></legend>
+        <div class="row">
+          <label>Activity
+            <select name="sportType">
+              ${SPORTS.map(x => `<option ${e.sportType === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select></label>
+          <label>Minutes <input type="number" name="sportMinutes" min="0" max="600" step="5" inputmode="numeric"
+                 value="${e.sportMinutes || ''}" placeholder="30"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Did you nap today?</legend>
+        <div class="seg" data-field="napMinutes">
+          ${NAPS.map(([v, l]) => `<button type="button" data-value="${v}" class="${e.napMinutes === v ? 'sel' : ''}">${l}</button>`).join('')}
+        </div>
+      </fieldset>
+
       <fieldset class="group">
         <legend>Water (glasses)</legend>
         <div class="stepper">
@@ -103,6 +133,12 @@ export function render(root, params) {
         <input type="text" name="goodThing" maxlength="140" value="${esc(e.goodThing)}" placeholder="e.g. Lunch with Sara in the sun">
       </fieldset>
 
+      <fieldset class="group">
+        <legend>Journal <span class="muted">(optional, private)</span></legend>
+        <textarea name="note" rows="3" maxlength="1000" placeholder="Anything on your mind today…">${esc(e.note || '')}</textarea>
+        <p class="muted small">Stays on this phone only. Never shared, never in the anonymous results.</p>
+      </fieldset>
+
       <p class="error" id="err" role="alert"></p>
       <button class="btn primary wide" type="submit">Save check-in</button>
     </form>`;
@@ -113,6 +149,7 @@ export function render(root, params) {
     regularMeals: e.regularMeals, active: e.active, social: e.social,
     caffeine: hadCaffeine ? 'yes' : 'no', water: e.water,
     experimentAdherence: e.experimentAdherence,
+    phoneInBed: e.phoneInBed, napMinutes: e.checkinDone ? e.napMinutes : null,
   };
 
   // One click handler for all the buttons of the form (event delegation).
@@ -128,6 +165,7 @@ export function render(root, params) {
         b.classList.toggle('sel', b === btn);
         if (b.getAttribute('role') === 'radio') b.setAttribute('aria-checked', String(b === btn));
       });
+      if (field === 'active') root.querySelector('.sport').hidden = values.active !== true;
       if (field === 'caffeine') {
         root.querySelector('.caffeine-time').hidden = raw !== 'yes';
       }
@@ -152,6 +190,8 @@ export function render(root, params) {
     if (values.regularMeals == null) missing.push('meals');
     if (values.active == null) missing.push('activity');
     if (values.social == null) missing.push('time with someone');
+    if (values.phoneInBed == null) missing.push('phone in bed');
+    if (values.napMinutes == null) missing.push('nap');
     if (exp && !values.experimentAdherence) missing.push('your experiment');
     const err = root.querySelector('#err');
     if (missing.length) { err.textContent = 'Please answer: ' + missing.join(', ') + '.'; return; }
@@ -165,6 +205,11 @@ export function render(root, params) {
       sleepQuality: values.sleepQuality, mood: values.mood, stress: values.stress,
       regularMeals: values.regularMeals, active: values.active, social: values.social,
       water: values.water,
+      phoneInBed: values.phoneInBed,
+      napMinutes: values.napMinutes,
+      sportType: values.active ? String(f.get('sportType') || '') : '',
+      sportMinutes: values.active ? Math.max(0, Math.min(600, Number(f.get('sportMinutes')) || 0)) : 0,
+      note: String(f.get('note') || '').trim(),
       experimentAdherence: exp ? values.experimentAdherence : null,
       goodThing: String(f.get('goodThing') || '').trim(),
       checkinDone: true,

@@ -91,6 +91,13 @@ export function emptyEntry(date) {
     social: null,         // true / false: real time with someone today
     goodThing: '',        // optional one line
     experimentAdherence: null, // 'yes' | 'partly' | 'no' when an experiment covers this day (F7)
+    // M6
+    phoneInBed: null,     // true / false: phone used in bed LAST NIGHT (same night as the sleep fields)
+    napMinutes: 0,        // nap TODAY: 0, 20, 45 or 90 (approximate)
+    sportType: '',        // e.g. 'Running' (only when active)
+    sportMinutes: 0,
+    note: '',             // private journal note
+    energy: [],           // [{ time: 'HH:MM', level: 1 | 2 | 3 }] quick energy taps
     checkinDone: false,
   };
 }
@@ -117,6 +124,12 @@ export function allEntries() {
 
 export function checkinCount() {
   return allEntries().filter(e => e.checkinDone).length;
+}
+
+// Quick energy tap (#8). Works without a check-in.
+export function logEnergy(date, time, level) {
+  const e = getEntry(date);
+  return updateEntry(date, { energy: [...(e.energy || []), { time, level }] });
 }
 
 // ---------- Experiments (F7) ----------
@@ -209,6 +222,11 @@ const CSV_COLUMNS = [
   ['active', e => e.active],
   ['social_contact', e => e.social],
   ['experiment_adherence', e => e.experimentAdherence],
+  ['phone_in_bed', e => e.phoneInBed],
+  ['nap_minutes', e => e.napMinutes],
+  ['sport_type', e => e.sportType],
+  ['sport_minutes', e => e.sportMinutes],
+  ['energy_taps', e => (e.energy || []).map(t => t.time + '=' + t.level).join(' ')],
   ['checkin_done', e => e.checkinDone],
 ];
 
@@ -219,7 +237,8 @@ function csvCell(v) {
 }
 
 export function toCSV(includeGoodThings = false) {
-  const cols = includeGoodThings ? [...CSV_COLUMNS, ['good_thing', e => e.goodThing]] : CSV_COLUMNS;
+  const cols = includeGoodThings
+    ? [...CSV_COLUMNS, ['good_thing', e => e.goodThing], ['journal_note', e => e.note]] : CSV_COLUMNS;
   const lines = [cols.map(c => c[0]).join(',')];
   for (const e of allEntries()) lines.push(cols.map(c => csvCell(c[1](e))).join(','));
   return lines.join('\n');

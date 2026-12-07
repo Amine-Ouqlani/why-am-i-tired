@@ -5,7 +5,7 @@ that helps students understand what affects their sleep, mood and stress.
 
 The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature numbers F1–F17 below refer to it).
 
-## Status: milestone M5 (all features F1–F17)
+## Status: milestone M6 (F1–F17 + personal insights)
 
 | Feature | Status |
 |---|---|
@@ -26,7 +26,15 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 | F11 "My good things" page + a past good thing shown on low-mood days | done |
 | F12 Bedtime calculator (90-min cycles) + optional wind-down reminder | done |
 | F17 Reminders (check-in, evening before an exam, wind-down; max 3 a day) | done – best effort: only while the app is open or in the background |
-| French translation | not yet |
+| M6 "Why am I tired?" – likely reasons from the last 3 days, from day 1 | done |
+| M6 Check-in: phone in bed, naps, sport (type + minutes), private journal note | done |
+| M6 New rules R8 (phone in bed) and R9 (long naps) + 2 new experiments | done |
+| M6 Energy taps (Home) and energy curve (Insights) | done |
+| M6 Balance score /100 (Home + Progress), streaks, 10 badges, sport summary | done |
+| M6 Journal page with a 5-week mood calendar | done |
+| M7 Planner and load warning, revision hours, focus score, monthly report, challenges, "Wrapped" | next |
+| M8 French, "Talk to someone" path, accessibility | planned |
+| M9 Group mode, tips wall, buddy, push notifications (Supabase) | planned |
 
 ## Tests
 
@@ -34,7 +42,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 node tests/run-tests.js
 ```
 
-45 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
+58 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
 caffeine compared with the *next* night, comparison card, stress alert, weekly summary, anonymity of shared results, bedtime calculator, exam periods, study timer, which reminders are due).
 
 ## Run it on your computer
@@ -64,6 +72,7 @@ js/pin.js             PIN hashing (SHA-256)
 js/schedule.js        bedtime calculator, exams, study timer, which reminders are due (pure functions)
 js/timer.js           study-timer state (kept while you change screen)
 js/reminders.js       checks reminders every 30 s, shows a notification or an in-app message
+js/wellbeing.js       diagnosis, energy curve, Balance score, streaks and badges (pure functions)
 js/insights.js        the "intelligence": rules R1–R7, comparisons, stress alert, weekly summary (pure functions, tested)
 js/views/*.js         one file per screen; each exports render(root, params)
 js/views/cards.js     shared pieces: comparison card, weekly summary, stress message

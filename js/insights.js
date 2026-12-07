@@ -22,6 +22,8 @@ export const EXPERIMENTS = {
   earlierBed:     { title: 'Bed 30 minutes earlier', how: 'Go to bed 30 minutes earlier than usual.' },
   seeFriends:     { title: 'See friends 3 times', how: 'Spend real time with someone at least 3 times this week.' },
   water:          { title: '6+ glasses of water', how: 'Drink at least 6 glasses of water a day.' },
+  noPhoneBed:     { title: 'No phone in bed', how: 'Leave your phone out of reach once you are in bed.' },
+  shortNaps:      { title: 'Short naps only', how: 'If you nap, keep it under 30 minutes and before 4 pm.' },
 };
 
 // ---------- small maths helpers ----------
@@ -78,6 +80,24 @@ const GROUP_RULES = [
     id: 'R7b', experiment: 'water', outcome: 'mood', worseIs: 'lower',
     labelA: 'with fewer than 5 glasses of water', labelB: 'with 5 or more',
     rows: done => done.map(e => ({ inA: e.water < 5, value: e.mood })),
+  },
+  {
+    // The phone question and the sleep fields describe the SAME night (both in the entry of the morning after).
+    id: 'R8', experiment: 'noPhoneBed', outcome: 'sleep quality', worseIs: 'lower',
+    labelA: 'after using your phone in bed', labelB: 'without',
+    rows: done => done.map(e => e.phoneInBed == null ? null : { inA: e.phoneInBed === true, value: e.sleepQuality }),
+  },
+  {
+    // A nap on day D affects the night after, stored in the entry of D+1.
+    id: 'R9', experiment: 'shortNaps', outcome: 'sleep quality', worseIs: 'lower',
+    labelA: 'after a nap of 45 minutes or more', labelB: 'after no nap or a short one',
+    rows(done, map) {
+      return done.map(e => {
+        const next = map[addDays(e.date, 1)];
+        if (!next || !next.checkinDone || next.sleepQuality == null) return null;
+        return { inA: e.napMinutes >= 45, value: next.sleepQuality };
+      });
+    },
   },
 ];
 

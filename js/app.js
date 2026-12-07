@@ -14,9 +14,12 @@ import * as lock from './views/lock.js';
 import * as insights from './views/insights.js';
 import * as tools from './views/tools.js';
 import * as goodthings from './views/goodthings.js';
+import * as why from './views/why.js';
+import * as journal from './views/journal.js';
+import * as progress from './views/progress.js';
 import { startReminders } from './reminders.js';
 
-const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings };
+const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress };
 
 let cleanup = null;
 
