@@ -6,6 +6,7 @@ import { esc, dateKey, toast, navigate } from '../util.js';
 import { PIN_SUPPORTED, hashPin, validPin } from '../pin.js';
 import { LANGS, getLang, setLang, locale } from '../i18n.js';
 import { getDisplay, setDisplay, TEXT_SIZES } from '../display.js';
+import { askNotifications, syncNativeReminders } from '../reminders.js';
 
 export function render(root) {
   function draw() {
@@ -149,6 +150,12 @@ export function render(root) {
 
     const notifStatus = root.querySelector('#notifStatus');
     function showNotifStatus() {
+      if (window.AndroidApp) { // the app: Android notifications, even when the app is closed
+        notifStatus.innerHTML = window.AndroidApp.notificationsAllowed() ? '✓ Notifications are allowed.'
+          : '<button class="btn small" id="askNotif">Allow notifications</button>';
+        root.querySelector('#askNotif')?.addEventListener('click', askNotifications);
+        return;
+      }
       if (!('Notification' in window)) { notifStatus.textContent = 'This browser cannot show notifications: reminders appear inside the app.'; return; }
       const p = Notification.permission;
       notifStatus.innerHTML = p === 'granted' ? '✓ Notifications are allowed.'
@@ -157,11 +164,11 @@ export function render(root) {
       root.querySelector('#askNotif')?.addEventListener('click', () => Notification.requestPermission().then(showNotifStatus));
     }
     showNotifStatus();
-    root.querySelector('#remCheckin').onchange = ev => updateSettings({ checkinReminder: ev.target.checked });
-    root.querySelector('#remExam').onchange = ev => updateSettings({ examReminder: ev.target.checked });
-    root.querySelector('#remWind').onchange = ev => updateSettings({ windDown: ev.target.checked });
-    root.querySelector('#remCheckinTime').onchange = ev => ev.target.value && updateSettings({ reminderTime: ev.target.value });
-    root.querySelector('#remExamTime').onchange = ev => ev.target.value && updateSettings({ examReminderTime: ev.target.value });
+    root.querySelector('#remCheckin').onchange = ev => { updateSettings({ checkinReminder: ev.target.checked }); syncNativeReminders(); };
+    root.querySelector('#remExam').onchange = ev => { updateSettings({ examReminder: ev.target.checked }); syncNativeReminders(); };
+    root.querySelector('#remWind').onchange = ev => { updateSettings({ windDown: ev.target.checked }); syncNativeReminders(); };
+    root.querySelector('#remCheckinTime').onchange = ev => { if (ev.target.value) { updateSettings({ reminderTime: ev.target.value }); syncNativeReminders(); } };
+    root.querySelector('#remExamTime').onchange = ev => { if (ev.target.value) { updateSettings({ examReminderTime: ev.target.value }); syncNativeReminders(); } };
     root.querySelector('#stressAlert').onchange = (ev) => {
       updateSettings({ stressAlertEnabled: ev.target.checked });
       toast(ev.target.checked ? 'Support message on' : 'Support message off');
@@ -173,7 +180,9 @@ export function render(root) {
       preview.textContent = text;
       preview.hidden = false;
       try {
-        if (navigator.share) {
+        if (window.AndroidApp) {
+          window.AndroidApp.shareText('Balance Week – anonymous results', text);
+        } else if (navigator.share) {
           await navigator.share({ title: 'Balance Week – anonymous results', text });
         } else {
           await navigator.clipboard.writeText(text);
@@ -186,6 +195,7 @@ export function render(root) {
 
     root.querySelector('#export').onclick = () => {
       const csv = toCSV(root.querySelector('#withText').checked);
+      if (window.AndroidApp) { window.AndroidApp.shareFile(`why-am-i-tired-${dateKey()}.csv`, 'text/csv', '﻿' + csv); return; }
       const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }); // BOM so Excel reads accents
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

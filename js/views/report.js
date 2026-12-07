@@ -56,5 +56,6 @@ export function render(root, params) {
       <button class="btn primary wide no-print" id="print">Save as PDF / Print</button>`}
     <a class="btn ghost no-print" href="#/insights">Back</a>`;
 
-  root.querySelector('#print')?.addEventListener('click', () => window.print());
+  root.querySelector('#print')?.addEventListener('click', () =>
+    window.AndroidApp ? window.AndroidApp.print(document.title) : window.print()); // the app uses Android's print screen
 }

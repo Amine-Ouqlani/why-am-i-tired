@@ -25,10 +25,12 @@ import * as report from './views/report.js';
 import * as challenges from './views/challenges.js';
 import * as wrapped from './views/wrapped.js';
 import * as talk from './views/talk.js';
+import * as alarm from './views/alarm.js';
+import { saveFinishedNight } from './views/alarm.js';
 import { startReminders } from './reminders.js';
 
 const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress,
-  planner, study, report, challenges, wrapped, talk };
+  planner, study, report, challenges, wrapped, talk, alarm };
 
 let cleanup = null;
 
@@ -80,11 +82,15 @@ function router() {
 applyDisplay();
 startTranslation();
 window.addEventListener('hashchange', router);
+// Android app: a night finished by the smart alarm is saved as sleep when the app opens or comes back.
+const appResume = () => { if (hasConsent() && saveFinishedNight()) router(); };
+window.onAndroidResume = appResume;
+if (window.AndroidAlarm && hasConsent()) saveFinishedNight();
 router();
 startReminders();
 
 // Offline support (PWA). Not available when opened as a file:// page.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.AndroidAlarm) {
   navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker not registered', err));
 }
 // Ask the browser not to clear our data when the phone is low on storage.

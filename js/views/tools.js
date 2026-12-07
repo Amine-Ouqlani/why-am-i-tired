@@ -4,6 +4,7 @@ import { getExams, addExam, removeExam, getSettings, updateSettings, addStudyBlo
 import { upcomingExams, bedtimeOptions, studyTimerState, BREAK_TIPS } from '../schedule.js';
 import { timer, startTimer, stopTimer, setPendingFocus } from '../timer.js';
 import { esc, dateKey, fmtDate, toast, hhmm } from '../util.js';
+import { askNotifications } from '../reminders.js';
 
 const TIMER_PRESETS = [[25, 5], [50, 10], [90, 15]];
 
@@ -91,6 +92,7 @@ export function render(root) {
       <section class="card">
         <h2>More</h2>
         <div class="row">
+          ${window.AndroidAlarm ? '<a class="btn" href="#/alarm">⏰ Smart alarm</a>' : ''}
           <a class="btn" href="#/breathe">◯ Breathing exercise</a>
           <a class="btn" href="#/goodthings">✿ My good things</a>
           <a class="btn" href="#/planner">🗓 Planner</a>
@@ -119,7 +121,7 @@ export function render(root) {
     root.querySelector('#startTimer')?.addEventListener('click', () => {
       const s = getSettings();
       startTimer(s.studyWork, s.studyBreak);
-      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      askNotifications();
       root.querySelector('#timerBox').innerHTML = timerHTML(); bindTimer();
     });
     root.querySelector('#focusRate')?.addEventListener('click', ev => {
@@ -170,7 +172,7 @@ export function render(root) {
     });
     root.querySelector('#windDown').onchange = ev => {
       updateSettings({ windDown: ev.target.checked });
-      if (ev.target.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+      if (ev.target.checked) askNotifications();
     };
   }
 

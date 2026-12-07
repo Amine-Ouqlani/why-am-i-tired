@@ -87,6 +87,10 @@ export function render(root) {
     root.querySelector('#again')?.addEventListener('click', () => { i = 0; draw(); });
     root.querySelector('#share')?.addEventListener('click', async () => {
       const blob = await shareImage(w, range.label);
+      if (window.AndroidApp) { // the app: Android's share menu
+        const b64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+        window.AndroidApp.shareImage('my-semester.png', b64); return;
+      }
       const file = new File([blob], 'my-semester.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: tr('My semester') }); } catch { /* cancelled */ } return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-semester.png'; a.click();

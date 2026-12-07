@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Why am I tired?</string>
+    <string name="channel_night">Night monitoring</string>
+    <string name="channel_alarm">Alarm</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="share">Share</string>
+    <string name="night_title">Smart alarm on</string>
+    <string name="night_text">Wakes you between %1$s and %2$s. Keep the phone on the mattress, plugged in.</string>
+    <string name="ring_title">Good morning ☀</string>
+    <string name="ring_text">Time to wake up.</string>
+    <string name="up">I\'m up</string>
+    <string name="snooze">Snooze 5 min</string>
+    <string name="reason_movement">You were moving: a good moment to wake up.</string>
+    <string name="reason_sleepapi">Your sleep looked light: a good moment to wake up.</string>
+    <string name="reason_end">End of your window.</string>
+    <string name="reason_snooze">Snooze is over.</string>
+</resources>

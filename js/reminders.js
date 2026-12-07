@@ -3,7 +3,7 @@
 // Uses a system notification when allowed, otherwise an in-app message.
 
 import { hasConsent, getSettings, getEntry, getExams, shownReminderIds, markReminderShown, addStudyBlock } from './store.js';
-import { dueReminders, studyTimerState } from './schedule.js';
+import { dueReminders, plannedReminders, studyTimerState } from './schedule.js';
 import { timer, setLastPhase, setPendingFocus } from './timer.js';
 import { dateKey, toMinutes, toast, hhmm } from './util.js';
 import { tr } from './i18n.js';
@@ -13,6 +13,10 @@ const TARGET = { checkin: '#/checkin', exam: '#/tools', winddown: '#/breathe', t
 export async function notify(id, title, body) {
   title = tr(title); body = tr(body);
   const url = TARGET[id] || '#/home';
+  if (window.AndroidApp) {
+    if (window.AndroidApp.notificationsAllowed()) { window.AndroidApp.notify(id, title, body, url); return; }
+    toast(`${title} – ${body}`, 6000); return;
+  }
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
@@ -29,8 +33,27 @@ function now() {
   return { today: dateKey(d), nowMin: toMinutes(`${d.getHours()}:${d.getMinutes()}`) };
 }
 
+// Android app: reminders are real notifications planned by Android, even with the app closed.
+// The plan is sent again each time the app opens or the screen changes (a done check-in disappears).
+export function syncNativeReminders() {
+  if (!window.AndroidApp || !hasConsent()) return;
+  const list = plannedReminders({
+    today: dateKey(), settings: getSettings(), checkinDone: getEntry(dateKey()).checkinDone, exams: getExams(),
+  }).map(r => {
+    const [y, mo, d] = r.date.split('-').map(Number), [h, mi] = r.time.split(':').map(Number);
+    return { id: r.id, atMs: new Date(y, mo - 1, d, h, mi).getTime(), title: tr(r.title), body: tr(r.body), route: TARGET[r.id] || '#/home' };
+  });
+  window.AndroidApp.scheduleReminders(JSON.stringify(list));
+}
+
+// Notification permission: Android's own dialog in the app, the browser's on the website.
+export function askNotifications() {
+  if (window.AndroidApp) { if (!window.AndroidApp.notificationsAllowed()) window.AndroidAlarm?.fixProblem('notifications'); return; }
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+}
+
 export function checkReminders() {
-  if (!hasConsent()) return;
+  if (!hasConsent() || window.AndroidApp) return; // in the app, Android shows them
   const { today, nowMin } = now();
   const due = dueReminders({
     nowMin, today,
@@ -59,6 +82,9 @@ export function checkTimer() {
 }
 
 export function startReminders() {
+  syncNativeReminders();
+  window.addEventListener('hashchange', syncNativeReminders);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) syncNativeReminders(); }); // app closed or put away
   checkReminders();
   setInterval(checkReminders, 30000);
   setInterval(checkTimer, 5000);

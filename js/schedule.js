@@ -73,6 +73,23 @@ export const MAX_REMINDERS_PER_DAY = 3;
 // Returns the reminders that should fire now. All arguments are plain data.
 // nowMin: minutes since midnight. shownIds: ids already shown today.
 export function dueReminders({ nowMin, today, settings, checkinDone, exams, shownIds = [] }) {
+  const all = remindersFor(today, settings, checkinDone, exams);
+  const budget = MAX_REMINDERS_PER_DAY - shownIds.length;
+  return all
+    .filter(r => !shownIds.includes(r.id))
+    .filter(r => { const late = nowMin - toMinutes(r.time); return late >= 0 && late < LATE_LIMIT_MIN; })
+    .slice(0, Math.max(0, budget));
+}
+
+// Android app: the reminders of today and tomorrow, with their date, for real notifications.
+// (Today's check-in reminder is left out once the check-in is done.)
+export function plannedReminders({ today, settings, checkinDone, exams }) {
+  return [today, addDays(today, 1)].flatMap(day =>
+    remindersFor(day, settings, day === today ? checkinDone : false, exams).map(r => ({ ...r, date: day })));
+}
+
+// The reminders of one day (before checking the time).
+function remindersFor(today, settings, checkinDone, exams) {
   const all = [];
   if (settings.checkinReminder && !checkinDone) {
     all.push({ id: 'checkin', time: settings.reminderTime,
@@ -89,9 +106,5 @@ export function dueReminders({ nowMin, today, settings, checkinDone, exams, show
     all.push({ id: 'winddown', time: minutesToHHMM(toMinutes(settings.chosenBedtime) - 30),
       title: 'Time to wind down', body: `Bedtime at ${settings.chosenBedtime}. Put the screens away and relax.` });
   }
-  const budget = MAX_REMINDERS_PER_DAY - shownIds.length;
-  return all
-    .filter(r => !shownIds.includes(r.id))
-    .filter(r => { const late = nowMin - toMinutes(r.time); return late >= 0 && late < LATE_LIMIT_MIN; })
-    .slice(0, Math.max(0, budget));
+  return all;
 }

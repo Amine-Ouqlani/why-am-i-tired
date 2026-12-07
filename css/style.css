@@ -307,3 +307,8 @@ html.less-motion *, html.less-motion *::before, html.less-motion *::after { anim
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Smart alarm (Android app): movement during the night, one bar per 5 minutes */
+.move-chart { display: flex; align-items: flex-end; gap: 1px; height: 70px; margin: .5rem 0; }
+.move-chart span { flex: 1; background: var(--primary); border-radius: 2px 2px 0 0; min-width: 1px; }
+.field { display: flex; flex-direction: column; gap: .25rem; flex: 1; }

@@ -8,7 +8,7 @@ import {
   bedtimeSpread, anonymousSummary, byDate, MIN_DAYS_TOTAL, examComparison,
 } from '../js/insights.js';
 import {
-  bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders,
+  bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders, plannedReminders,
 } from '../js/schedule.js';
 import {
   diagnose, energyCurve, balanceScore, currentStreak, bestStreak, earnedBadges,
@@ -235,6 +235,12 @@ const baseSettings = { checkinReminder: true, reminderTime: '21:30', examReminde
   windDown: true, chosenBedtime: '23:15', wakeTime: '07:00' };
 const rem = over => dueReminders({ nowMin: 21 * 60 + 40, today: '2027-02-09', settings: baseSettings,
   checkinDone: false, exams, shownIds: [], ...over });
+test('planned reminders: today and tomorrow, done check-in left out today', () => {
+  const p = plannedReminders({ today: '2027-02-09', settings: baseSettings, checkinDone: true, exams });
+  assert.ok(!p.some(r => r.id === 'checkin' && r.date === '2027-02-09'));
+  assert.ok(p.some(r => r.id === 'checkin' && r.date === '2027-02-10'));
+  assert.ok(p.some(r => r.id === 'exam' && r.date === '2027-02-09'));
+});
 test('check-in and exam reminders are due at 21:40, wind-down (22:45) is not yet', () => {
   assert.deepEqual(rem().map(r => r.id), ['checkin', 'exam']);
 });

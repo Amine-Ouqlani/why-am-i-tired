@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pourquoi je suis fatigué·e ?</string>
+    <string name="channel_night">Suivi de la nuit</string>
+    <string name="channel_alarm">Réveil</string>
+    <string name="channel_reminders">Rappels</string>
+    <string name="share">Partager</string>
+    <string name="night_title">Réveil intelligent activé</string>
+    <string name="night_text">Te réveille entre %1$s et %2$s. Laisse le téléphone sur le matelas, en charge.</string>
+    <string name="ring_title">Bonjour ☀</string>
+    <string name="ring_text">C\'est l\'heure de se lever.</string>
+    <string name="up">Je suis levé·e</string>
+    <string name="snooze">Encore 5 min</string>
+    <string name="reason_movement">Tu bougeais : un bon moment pour te réveiller.</string>
+    <string name="reason_sleepapi">Ton sommeil semblait léger : un bon moment pour te réveiller.</string>
+    <string name="reason_end">Fin de ta plage de réveil.</string>
+    <string name="reason_snooze">Fin du rappel.</string>
+</resources>

@@ -40,6 +40,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 | M8 French version (language chosen at first launch or in Settings) | done |
 | M8 "Talk to someone": a few questions point to the right person to contact | done |
 | M8 Accessibility: larger text, high contrast, less motion, skip link, screen-reader labels | done |
+| Android app (`android/`): the web app + a native smart alarm (motion sensor, Google Sleep API, system alarm), native reminders, share, export, print | done – tested on a Galaxy A56 |
 | M9 Group mode, tips wall, buddy, push notifications (Supabase) | next |
 
 ## Tests
@@ -48,7 +49,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 node tests/run-tests.js
 ```
 
-71 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
+72 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
 caffeine compared with the *next* night, comparison card, stress alert, weekly summary, anonymity of shared results, bedtime calculator, exam periods, study timer, which reminders are due).
 
 ## Run it on your computer
