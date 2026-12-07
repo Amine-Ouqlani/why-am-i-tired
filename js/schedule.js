@@ -22,6 +22,26 @@ export function bedtimeOptions(wakeTime) {
   }));
 }
 
+// ---------- Smart alarm (bedside mode) ----------
+// Waking at the end of a ~90-min cycle feels easier than in the middle of one.
+// The phone cannot measure sleep phases: we only count cycles from the moment you go to bed.
+// Returns the wake-up moment (ms): the LAST cycle end inside the window [from, to];
+// if no cycle ends in the window, the end of the window (you are never woken later than "to").
+export function smartWake(startMs, from, to) {
+  const start = new Date(startMs);
+  const dayMs = startMs - (start.getHours() * 60 + start.getMinutes()) * 60000 - start.getSeconds() * 1000 - start.getMilliseconds();
+  let fromMs = dayMs + toMinutes(from) * 60000;
+  if (fromMs <= startMs) fromMs += 1440 * 60000;           // window is tomorrow morning
+  let toMs = dayMs + toMinutes(to) * 60000;
+  while (toMs < fromMs) toMs += 1440 * 60000;              // window may cross midnight
+  let best = null;
+  for (let c = 1; c <= 12; c++) {
+    const t = startMs + (FALL_ASLEEP_MIN + c * CYCLE_MIN) * 60000;
+    if (t >= fromMs && t <= toMs) best = { wakeMs: t, cycles: c, onCycle: true };
+  }
+  return best || { wakeMs: toMs, cycles: Math.floor((toMs - startMs) / 60000 / CYCLE_MIN), onCycle: false };
+}
+
 // ---------- F9: exams ----------
 export const EXAM_LEAD_DAYS = 3; // the 3 days before an exam count as "exam period" (revision)
 

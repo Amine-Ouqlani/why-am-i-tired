@@ -91,6 +91,7 @@ export function render(root) {
       <section class="card">
         <h2>More</h2>
         <div class="row">
+          <a class="btn" href="#/alarm">⏰ Smart alarm</a>
           <a class="btn" href="#/breathe">◯ Breathing exercise</a>
           <a class="btn" href="#/goodthings">✿ My good things</a>
           <a class="btn" href="#/planner">🗓 Planner</a>

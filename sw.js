@@ -3,7 +3,7 @@
 // and use the saved copy when there is no connection.
 // Increase VERSION when the list of files changes.
 
-const VERSION = 'wait-v9';
+const VERSION = 'wait-v10';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/store.js', 'js/util.js', 'js/config.js', 'js/pin.js', 'js/insights.js', 'js/schedule.js', 'js/timer.js', 'js/reminders.js', 'js/wellbeing.js', 'js/study.js', 'js/i18n.js', 'js/lang/fr.js', 'js/display.js',
@@ -11,7 +11,7 @@ const FILES = [
   'js/views/breathe.js', 'js/views/help.js', 'js/views/settings.js', 'js/views/lock.js',
   'js/views/insights.js', 'js/views/cards.js', 'js/views/tools.js', 'js/views/goodthings.js',
   'js/views/why.js', 'js/views/journal.js', 'js/views/progress.js',
-  'js/views/planner.js', 'js/views/study.js', 'js/views/report.js', 'js/views/challenges.js', 'js/views/wrapped.js', 'js/views/talk.js',
+  'js/views/planner.js', 'js/views/study.js', 'js/views/report.js', 'js/views/challenges.js', 'js/views/wrapped.js', 'js/views/talk.js', 'js/views/alarm.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
