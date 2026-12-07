@@ -246,3 +246,35 @@ label.check input { width: 20px; height: 20px; margin-top: .15rem; flex: none; }
 .note { white-space: pre-wrap; font-style: normal !important; }
 .exp-list li b { margin-left: auto; }
 textarea { resize: vertical; }
+
+/* ---------- M7: planner, challenges, story, print ---------- */
+.card.heavy { border: 2px solid var(--danger); }
+.card.warn-soft { background: var(--warn-soft); }
+.tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary); vertical-align: middle; margin-left: .3rem; }
+.focus-ask { margin-top: .8rem; padding: .8rem; border-radius: 12px; background: var(--primary-soft); }
+.factor-list { padding-left: 1.1rem; } .factor-list li { margin-bottom: .4rem; }
+.chal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; margin: .8rem 0; }
+.chal-day { display: flex; flex-direction: column; align-items: center; padding: .4rem 0; border-radius: 10px;
+  border: 1px solid var(--line); font-weight: 700; min-height: 52px; }
+.chal-day.won { background: var(--ok); color: #fff; border-color: var(--ok); }
+.chal-day.lost { background: var(--warn-soft); }
+.chal-day.today { border-color: var(--primary); }
+.story { position: relative; min-height: 62vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; padding: 2.5rem 1.4rem 1.4rem; border-radius: 22px; margin-bottom: 1rem; cursor: pointer; color: #fff;
+  background: linear-gradient(160deg, #1F3A5F, #2E7D5B); user-select: none; }
+.story-bar { position: absolute; top: .8rem; left: 1rem; right: 1rem; display: flex; gap: 4px; }
+.story-bar span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); }
+.story-bar span.on { background: #fff; }
+.story-hi { font-size: 1.2rem; margin: 0; opacity: .9; }
+.story-big { font-size: 2.6rem; font-weight: 800; margin: .3rem 0; line-height: 1.15; }
+.story-text { font-size: 1.15rem; max-width: 22rem; opacity: .95; }
+.story-actions { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+.story-note { font-size: .8rem; opacity: .8; }
+@media print {
+  #topbar, #bottomnav, .no-print, #toast { display: none !important; }
+  body, .card { background: #fff !important; color: #000 !important; }
+  .card { border: 1px solid #ccc !important; break-inside: avoid; }
+  .muted { color: #555 !important; }
+  main { padding-bottom: 0 !important; }
+}

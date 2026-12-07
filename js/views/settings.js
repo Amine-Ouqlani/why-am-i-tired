@@ -84,7 +84,7 @@ export function render(root) {
           <li>Consent given on ${s.consentDate ? new Date(s.consentDate).toLocaleDateString('en-GB') : '–'}.</li>
         </ul>
       </section>
-      <p class="muted small center">Why am I tired? · Balance Week · version 0.6 (milestone M6)</p>`;
+      <p class="muted small center">Why am I tired? · Balance Week · version 0.7 (milestone M7)</p>`;
 
     root.querySelector('#profile').onsubmit = (ev) => {
       ev.preventDefault();

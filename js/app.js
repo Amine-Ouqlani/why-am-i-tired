@@ -17,9 +17,15 @@ import * as goodthings from './views/goodthings.js';
 import * as why from './views/why.js';
 import * as journal from './views/journal.js';
 import * as progress from './views/progress.js';
+import * as planner from './views/planner.js';
+import * as study from './views/study.js';
+import * as report from './views/report.js';
+import * as challenges from './views/challenges.js';
+import * as wrapped from './views/wrapped.js';
 import { startReminders } from './reminders.js';
 
-const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress };
+const ROUTES = { home, checkin, insights, history, breathe, help, settings, tools, goodthings, why, journal, progress,
+  planner, study, report, challenges, wrapped };
 
 let cleanup = null;
 

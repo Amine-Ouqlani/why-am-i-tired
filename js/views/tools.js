@@ -1,14 +1,23 @@
 // Tools screen: F9 exam dates + study-break timer, F12 bedtime calculator, links to breathing and good things.
 
-import { getExams, addExam, removeExam, getSettings, updateSettings } from '../store.js';
+import { getExams, addExam, removeExam, getSettings, updateSettings, addStudyBlock, rateStudyBlock } from '../store.js';
 import { upcomingExams, bedtimeOptions, studyTimerState, BREAK_TIPS } from '../schedule.js';
-import { timer, startTimer, stopTimer } from '../timer.js';
-import { esc, dateKey, fmtDate, toast } from '../util.js';
+import { timer, startTimer, stopTimer, setPendingFocus } from '../timer.js';
+import { esc, dateKey, fmtDate, toast, hhmm } from '../util.js';
 
 const TIMER_PRESETS = [[25, 5], [50, 10], [90, 15]];
 
 export function render(root) {
-  let tick = null;
+  let tick = null, lastKey = null;
+
+  // M7 #14: after each study block, one tap to rate your focus.
+  function focusHTML() {
+    if (!timer.pendingFocus) return '';
+    return `<div class="focus-ask"><p><b>How focused were you in that block?</b></p>
+      <div class="scale" id="focusRate">${['😵', '😕', '😐', '🙂', '🎯'].map((f, i) =>
+        `<button type="button" data-focus="${i + 1}" aria-label="${i + 1} out of 5">${f}<small>${i + 1}</small></button>`).join('')}</div>
+      <button type="button" class="btn small ghost" id="skipFocus">Skip</button></div>`;
+  }
 
   function timerHTML() {
     if (!timer.running) {
@@ -19,7 +28,9 @@ export function render(root) {
           ${TIMER_PRESETS.map(([w, b]) => `<button type="button" data-w="${w}" data-b="${b}"
               class="${s.studyWork === w && s.studyBreak === b ? 'sel' : ''}">${w} / ${b} min</button>`).join('')}
         </div>
-        <button class="btn primary wide" id="startTimer">Start studying</button>`;
+        <button class="btn primary wide" id="startTimer">Start studying</button>
+        ${focusHTML()}
+        <a class="btn small ghost wide" href="#/study">My study stats</a>`;
     }
     const st = studyTimerState(timer.startMs, Date.now(), timer.work, timer.brk);
     const m = Math.floor(st.remainingMs / 60000), sec = Math.floor(st.remainingMs / 1000) % 60;
@@ -30,6 +41,7 @@ export function render(root) {
         <p class="timer-clock">${m}:${String(sec).padStart(2, '0')}</p>
         ${st.phase === 'break' ? `<p><b>Tip:</b> ${tip}</p>` : '<p class="muted small">Phone face down, notifications off.</p>'}
       </div>
+      ${focusHTML()}
       <button class="btn ghost wide" id="stopTimer">Stop</button>`;
   }
 
@@ -81,6 +93,8 @@ export function render(root) {
         <div class="row">
           <a class="btn" href="#/breathe">◯ Breathing exercise</a>
           <a class="btn" href="#/goodthings">✿ My good things</a>
+          <a class="btn" href="#/planner">🗓 Planner</a>
+          <a class="btn" href="#/study">📈 Study stats</a>
         </div>
       </section>`;
 
@@ -108,7 +122,23 @@ export function render(root) {
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
       root.querySelector('#timerBox').innerHTML = timerHTML(); bindTimer();
     });
+    root.querySelector('#focusRate')?.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-focus]'); if (!b) return;
+      rateStudyBlock(timer.pendingFocus, Number(b.dataset.focus)); setPendingFocus(null);
+      toast('Thanks! Focus saved.');
+      root.querySelector('#timerBox').innerHTML = timerHTML(); bindTimer();
+    });
+    root.querySelector('#skipFocus')?.addEventListener('click', () => {
+      setPendingFocus(null); root.querySelector('#timerBox').innerHTML = timerHTML(); bindTimer();
+    });
     root.querySelector('#stopTimer')?.addEventListener('click', () => {
+      // Save the unfinished work block if it lasted 10 minutes or more.
+      const st = studyTimerState(timer.startMs, Date.now(), timer.work, timer.brk);
+      const doneMin = Math.floor((timer.work * 60000 - st.remainingMs) / 60000);
+      if (st.phase === 'work' && doneMin >= 10) {
+        const startAt = new Date(Date.now() - doneMin * 60000);
+        setPendingFocus(addStudyBlock({ date: dateKey(startAt), start: hhmm(startAt), minutes: doneMin }).id);
+      }
       stopTimer();
       root.querySelector('#timerBox').innerHTML = timerHTML(); bindTimer();
     });
@@ -147,7 +177,14 @@ export function render(root) {
   draw();
   // Refresh the clock every second while the timer runs and this screen is shown.
   tick = setInterval(() => {
-    if (timer.running) { const box = root.querySelector('#timerBox'); if (box) { box.innerHTML = timerHTML(); bindTimer(); } }
+    if (!timer.running) return;
+    const box = root.querySelector('#timerBox'); if (!box) return;
+    const st = studyTimerState(timer.startMs, Date.now(), timer.work, timer.brk);
+    const key = st.phase + st.round + timer.pendingFocus;
+    if (key !== lastKey) { lastKey = key; box.innerHTML = timerHTML(); bindTimer(); return; }
+    // Same phase: only the clock text changes, so buttons under your finger are never replaced.
+    const m = Math.floor(st.remainingMs / 60000), sec = Math.floor(st.remainingMs / 1000) % 60;
+    box.querySelector('.timer-clock').textContent = `${m}:${String(sec).padStart(2, '0')}`;
   }, 1000);
   return () => clearInterval(tick);
 }

@@ -100,7 +100,7 @@ export function render(root) {
 
     root.innerHTML = `
       <h1>Insights</h1>
-      <a class="btn wide" href="#/why">Why am I tired today?</a>
+      <div class="row"><a class="btn" href="#/why">Why am I tired today?</a><a class="btn" href="#/report">📄 Monthly report</a></div>
       <p class="muted small">Patterns in your own data, not medical advice. A pattern is not a proof: the experiment is how you test it.</p>
       ${activeHTML}
       ${suggestionsHTML}

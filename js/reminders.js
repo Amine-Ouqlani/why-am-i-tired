@@ -2,10 +2,10 @@
 // (or kept in the background by the phone). Checked every 30 seconds.
 // Uses a system notification when allowed, otherwise an in-app message.
 
-import { hasConsent, getSettings, getEntry, getExams, shownReminderIds, markReminderShown } from './store.js';
+import { hasConsent, getSettings, getEntry, getExams, shownReminderIds, markReminderShown, addStudyBlock } from './store.js';
 import { dueReminders, studyTimerState } from './schedule.js';
-import { timer, setLastPhase } from './timer.js';
-import { dateKey, toMinutes, toast } from './util.js';
+import { timer, setLastPhase, setPendingFocus } from './timer.js';
+import { dateKey, toMinutes, toast, hhmm } from './util.js';
 
 const TARGET = { checkin: '#/checkin', exam: '#/tools', winddown: '#/breathe', timer: '#/tools' };
 
@@ -45,7 +45,13 @@ export function checkTimer() {
   const st = studyTimerState(timer.startMs, Date.now(), timer.work, timer.brk);
   if (st.phase !== timer.lastPhase) {
     setLastPhase(st.phase);
-    if (st.phase === 'break') notify('timer', 'Break time!', `${timer.brk} minutes: stand up, drink water, rest your eyes.`);
+    if (st.phase === 'break') {
+      // A full work block is over: save it (M7 #13) and ask for a focus rating (#14).
+      const startAt = new Date(Date.now() - timer.work * 60000);
+      const b = addStudyBlock({ date: dateKey(startAt), start: hhmm(startAt), minutes: timer.work });
+      setPendingFocus(b.id);
+      notify('timer', 'Break time!', `${timer.brk} minutes: stand up, drink water, rest your eyes.`);
+    }
     else notify('timer', 'Back to work', `Block ${st.round}: ${timer.work} minutes of focus.`);
   }
 }

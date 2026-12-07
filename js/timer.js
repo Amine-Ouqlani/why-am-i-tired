@@ -4,7 +4,7 @@
 const KEY = 'studyTimer';
 
 export const timer = JSON.parse(sessionStorage.getItem(KEY) || 'null')
-  || { running: false, startMs: 0, work: 50, brk: 10, lastPhase: null };
+  || { running: false, startMs: 0, work: 50, brk: 10, lastPhase: null, pendingFocus: null };
 
 function persist() {
   sessionStorage.setItem(KEY, JSON.stringify(timer));
@@ -17,6 +17,12 @@ export function startTimer(work, brk) {
 
 export function stopTimer() {
   timer.running = false;
+  persist();
+}
+
+// Id of the last study block that still needs a focus rating (M7 #14).
+export function setPendingFocus(id) {
+  timer.pendingFocus = id;
   persist();
 }
 

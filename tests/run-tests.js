@@ -13,6 +13,9 @@ import {
 import {
   diagnose, energyCurve, balanceScore, currentStreak, bestStreak, earnedBadges,
 } from '../js/wellbeing.js';
+import {
+  loadFor, studyWeeks, focusStats, monthReport, challengeProgress, wrapped, semesterRange,
+} from '../js/study.js';
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -322,6 +325,51 @@ test('streak counts up to yesterday, best streak over history', () => {
 test('badges: first, one week, insights unlocked', () => {
   const b = Object.fromEntries(earnedBadges(days(START, 14, d => entry(d)), [], TODAY).map(x => [x.id, x.earned]));
   assert.equal(b.first, true); assert.equal(b.streak7, true); assert.equal(b.unlock, true); assert.equal(b.streak30, false);
+});
+
+console.log('M7: planner, study, report, challenges, wrapped');
+test('load warning: 1 exam + 2 deadlines in 7 days is heavy, 2 deadlines is not', () => {
+  const plans = [{ date: START, type: 'deadline' }, { date: addDays(START, 3), type: 'deadline' }, { date: addDays(START, 9), type: 'deadline' }];
+  assert.equal(loadFor(plans, [], START).heavy, false);
+  assert.equal(loadFor(plans, [{ date: addDays(START, 5) }], START).heavy, true);
+  assert.equal(loadFor(plans, [{ date: addDays(START, 5) }], START).items.length, 3);
+});
+test('study weeks sum the minutes per week', () => {
+  const blocks = [{ date: START, minutes: 50, start: '09:00' }, { date: addDays(START, 2), minutes: 25, start: '14:00' }];
+  const w = studyWeeks(blocks, [], START, 2);
+  assert.equal(w[1].hours, 1.3); assert.equal(w[0].hours, 0);
+});
+test('focus: best part of the day and effect of a short night', () => {
+  const es = days(START, 6, (d, i) => entry(d, i < 3 ? { bedtime: '02:00', wakeTime: '07:00' } : {}));
+  const blocks = days(START, 6, (d, i) => [
+    { date: d, start: '09:00', minutes: 50, focus: i < 3 ? 2 : 4 },
+    { date: d, start: '20:00', minutes: 50, focus: 2 }]).flat();
+  const f = focusStats(blocks, es);
+  assert.equal(f.best.id, 'morning');
+  assert.ok(f.sleepEffect.short < f.sleepEffect.normal);
+});
+test('monthly report finds factors of good days', () => {
+  const es = days('2027-03-01', 20, (d, i) => entry(d, i % 2
+    ? { mood: 5, stress: 1, active: true } : { mood: 2, stress: 4, active: false }));
+  const r = monthReport(es, [], '2027-03');
+  assert.equal(r.enough, true);
+  assert.equal(r.factors[0].id, 'active');
+  assert.equal(monthReport(es.slice(0, 4), [], '2027-03').enough, false);
+});
+test('challenge: 5 days won out of 7 completes it; future days are not counted', () => {
+  const es = days(START, 7, (d, i) => entry(d, { water: i < 5 ? 7 : 2 }));
+  const p = challengeProgress({ type: 'hydration', startDate: START }, es, addDays(START, 6));
+  assert.equal(p.won, 5); assert.equal(p.completed, true);
+  const early = challengeProgress({ type: 'hydration', startDate: START }, es, addDays(START, 2));
+  assert.equal(early.days.filter(d => d.state === 'future').length, 4);
+});
+test('wrapped totals and semester range', () => {
+  const es = days(START, 30, d => entry(d, { goodThing: 'x', sportMinutes: 30 }));
+  const w = wrapped(es, [{ date: START, minutes: 120 }], [], START, addDays(START, 29));
+  assert.equal(w.days, 30); assert.equal(w.totalSleepHours, 240); assert.equal(w.goodThings, 30);
+  assert.equal(w.studyHours, 2); assert.equal(w.sportMinutes, 900);
+  assert.equal(semesterRange('2027-01-15').from, '2026-09-01');
+  assert.equal(semesterRange('2027-03-15').from, '2027-02-01');
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

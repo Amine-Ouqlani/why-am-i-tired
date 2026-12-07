@@ -3,14 +3,15 @@
 // and use the saved copy when there is no connection.
 // Increase VERSION when the list of files changes.
 
-const VERSION = 'wait-v6';
+const VERSION = 'wait-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/app.js', 'js/store.js', 'js/util.js', 'js/config.js', 'js/pin.js', 'js/insights.js', 'js/schedule.js', 'js/timer.js', 'js/reminders.js', 'js/wellbeing.js',
+  'js/app.js', 'js/store.js', 'js/util.js', 'js/config.js', 'js/pin.js', 'js/insights.js', 'js/schedule.js', 'js/timer.js', 'js/reminders.js', 'js/wellbeing.js', 'js/study.js',
   'js/views/onboarding.js', 'js/views/home.js', 'js/views/checkin.js', 'js/views/history.js',
   'js/views/breathe.js', 'js/views/help.js', 'js/views/settings.js', 'js/views/lock.js',
   'js/views/insights.js', 'js/views/cards.js', 'js/views/tools.js', 'js/views/goodthings.js',
   'js/views/why.js', 'js/views/journal.js', 'js/views/progress.js',
+  'js/views/planner.js', 'js/views/study.js', 'js/views/report.js', 'js/views/challenges.js', 'js/views/wrapped.js',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
@@ -28,7 +29,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' }) // always revalidate, so updates show up right away
       .then(response => {
         const copy = response.clone();
         caches.open(VERSION).then(cache => cache.put(event.request, copy));

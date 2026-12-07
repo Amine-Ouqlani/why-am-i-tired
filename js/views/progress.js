@@ -20,6 +20,7 @@ export function render(root) {
 
   root.innerHTML = `
     <h1>Progress</h1>
+    <div class="row"><a class="btn primary" href="#/wrapped">✨ My semester recap</a><a class="btn" href="#/challenges">🎯 Challenges</a></div>
     <section class="card">
       <div class="quick">
         <div class="quick-item"><span class="big">🔥 ${currentStreak(entries, today)}</span><span class="muted">current streak</span></div>

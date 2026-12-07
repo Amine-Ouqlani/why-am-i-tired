@@ -1,8 +1,9 @@
 // F4 – Home screen: today's status, sleep buttons (F3), quick buttons (F2), observation counter (F5).
 
-import { getEntry, updateEntry, getSettings, updateSettings, checkinCount, allEntries, activeExperiment, getExams, logEnergy } from '../store.js';
+import { getEntry, updateEntry, getSettings, updateSettings, checkinCount, allEntries, activeExperiment, getExams, logEnergy, getPlans, activeChallenge } from '../store.js';
 import { examTomorrow, bedtimeOptions } from '../schedule.js';
 import { currentStreak, balanceScore, scoreLabel } from '../wellbeing.js';
+import { loadFor, CHALLENGES, CHALLENGE_WIN, challengeProgress } from '../study.js';
 import { esc, dateKey, daysBetween, hhmm, sleepMinutes, fmtDuration, fmtDate, toast } from '../util.js';
 import { OBSERVATION_DAYS } from '../config.js';
 import { EXPERIMENTS, stressAlertDue, weeklySummary, summaryWeekFor, byDate } from '../insights.js';
@@ -55,6 +56,11 @@ export function render(root) {
     const taps = entry.energy || [];
     const score = balanceScore(entries, week);
 
+    // M7: heavy week ahead, running challenge.
+    const load = loadFor(getPlans(), getExams(), today);
+    const chal = activeChallenge();
+    const chalP = chal && challengeProgress(chal, entries, today);
+
     // F9: exam tomorrow. F11: on a low-mood day, bring back one good thing written earlier.
     const exam = examTomorrow(getExams(), today);
     const goods = entries.filter(e => e.goodThing && e.date !== today);
@@ -76,6 +82,13 @@ export function render(root) {
              <a class="btn primary" href="#/checkin">Start check-in</a>
              ${streak >= 2 ? `<p class="small">🔥 ${streak}-day streak: keep it going tonight!</p>` : ''}`}
       </section>
+
+      ${load.heavy ? `<section class="card heavy">
+          <h2>⚠ Heavy week ahead</h2>
+          <p>${[load.exams && `${load.exams} exam${load.exams > 1 ? 's' : ''}`, load.deadlines && `${load.deadlines} deadline${load.deadlines > 1 ? 's' : ''}`]
+            .filter(Boolean).join(' and ')} in the next 7 days. Protect your sleep: it's what helps you most now.</p>
+          <a class="btn small" href="#/planner">Open my planner</a>
+        </section>` : ''}
 
       <section class="card why">
         <h2>Feeling tired today?</h2>
@@ -154,6 +167,12 @@ export function render(root) {
           <a class="btn small ghost" href="#/goodthings">See all my good things</a>
         </section>` : ''}
 
+      ${chal && !chalP.over ? `<section class="card">
+          <h2>${CHALLENGES[chal.type].icon} Challenge: ${CHALLENGES[chal.type].title}</h2>
+          <p>${chalP.won}/${CHALLENGE_WIN} days won · goal: ${CHALLENGES[chal.type].goal.toLowerCase()}</p>
+          <a class="btn small ghost" href="#/challenges">See progress</a>
+        </section>` : ''}
+
       ${summary ? summaryCard(summary, { dismissible: true }) : ''}
 
       ${score.enough ? `<section class="card">
@@ -170,6 +189,8 @@ export function render(root) {
           <a class="btn" href="#/tools">📚 Study timer, exams, bedtime</a>
           <a class="btn" href="#/journal">📓 Journal</a>
           <a class="btn" href="#/progress">🏅 Progress</a>
+          <a class="btn" href="#/planner">🗓 Planner</a>
+          <a class="btn" href="#/challenges">🎯 Challenges</a>
         </div>
       </section>`;
 

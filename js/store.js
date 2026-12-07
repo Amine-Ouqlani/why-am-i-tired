@@ -32,6 +32,9 @@ const DEFAULT_STATE = {
   entries: {},
   experiments: [], // F7: { id, type, startDate, endDate, status: active|finished|stopped, source }
   exams: [],       // F9: { id, date, time, label }
+  plans: [],       // M7 planner: { id, date, time, type: class|deadline|event, label }
+  studyBlocks: [], // M7: { id, date, start, minutes, focus: 1..5 | null }
+  challenges: [],  // M7: { id, type, startDate, status: active|done|stopped }
 };
 
 let state = load();
@@ -48,6 +51,9 @@ function load() {
       entries: saved.entries || {},
       experiments: saved.experiments || [],
       exams: saved.exams || [],
+      plans: saved.plans || [],
+      studyBlocks: saved.studyBlocks || [],
+      challenges: saved.challenges || [],
     };
   } catch (e) {
     console.error('Could not read saved data', e);
@@ -192,6 +198,43 @@ export function addExam({ date, time, label }) {
 export function removeExam(id) {
   state.exams = state.exams.filter(x => x.id !== id);
   save();
+}
+
+// ---------- Planner (M7 #12) ----------
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+export function getPlans() { return state.plans.map(x => ({ ...x })); }
+export function addPlan({ date, time, type, label }) {
+  state.plans.push({ id: newId(), date, time: time || null, type, label: (label || '').trim() });
+  save();
+}
+export function removePlan(id) { state.plans = state.plans.filter(x => x.id !== id); save(); }
+
+// ---------- Study blocks (M7 #13 #14) ----------
+export function getStudyBlocks() { return state.studyBlocks.map(x => ({ ...x })); }
+export function addStudyBlock({ date, start, minutes }) {
+  const b = { id: newId(), date, start, minutes, focus: null };
+  state.studyBlocks.push(b); save();
+  return { ...b };
+}
+export function rateStudyBlock(id, focus) {
+  const b = state.studyBlocks.find(x => x.id === id);
+  if (b) { b.focus = focus; save(); }
+}
+
+// ---------- Challenges (M7 #19) ----------
+export function getChallenges() { return state.challenges.map(x => ({ ...x })); }
+export function activeChallenge() {
+  const c = state.challenges.find(x => x.status === 'active');
+  return c ? { ...c } : null;
+}
+export function startChallenge(type, today) {
+  if (activeChallenge()) throw new Error('A challenge is already running.');
+  state.challenges.push({ id: newId(), type, startDate: today, status: 'active' }); save();
+}
+export function endChallenge(id, status) {
+  const c = state.challenges.find(x => x.id === id);
+  if (c) { c.status = status; save(); }
 }
 
 // ---------- Reminders already shown today (F17) ----------
