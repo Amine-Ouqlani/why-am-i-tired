@@ -1,7 +1,6 @@
-// Values the Balance Week team can change without touching the rest of the code.
+// Values you can change without touching the rest of the code.
 
 // "Need help?" contacts (F15). Check every number before the campaign.
-// The student health service entry must be filled in with the partner (open question Q4).
 export const HELP_CONTACTS = [
   {
     name: '3114 – National suicide prevention line',
@@ -20,7 +19,7 @@ export const HELP_CONTACTS = [
   },
   {
     name: 'Student health service',
-    detail: 'Contact details to be added by the Balance Week team with the partner.',
+    detail: 'Ask your university for its student health service (SSU) contact.',
     phone: null,
   },
 ];

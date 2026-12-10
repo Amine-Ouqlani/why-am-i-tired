@@ -3,7 +3,7 @@
 // and use the saved copy when there is no connection.
 // Increase VERSION when the list of files changes.
 
-const VERSION = 'wait-v11';
+const VERSION = 'wait-v12';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/store.js', 'js/util.js', 'js/config.js', 'js/pin.js', 'js/insights.js', 'js/schedule.js', 'js/timer.js', 'js/reminders.js', 'js/wellbeing.js', 'js/study.js', 'js/i18n.js', 'js/lang/fr.js', 'js/display.js',

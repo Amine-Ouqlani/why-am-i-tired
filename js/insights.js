@@ -1,6 +1,6 @@
 // The "intelligence" of the app: simple, transparent rules and averages. No AI.
 // Cahier des charges: F5 (observation), F6 (rules R1–R7, section 4), F8 (comparison card),
-// F10 (high-stress alert), F13 (weekly summary), F16 (anonymous results).
+// F10 (high-stress alert), F13 (weekly summary).
 //
 // Every function here is PURE: it receives the data as arguments and returns a result.
 // It never reads localStorage or the page, so it can be unit-tested with Node (tests/run-tests.js).
@@ -254,24 +254,3 @@ export function examComparison(entries, periodDays) {
   return { enough: true, examDays: exam.length, normalDays: normal.length, rows };
 }
 
-// ---------- F16: anonymous results for the Balance Week report ----------
-// Only averages and counts. No name, no free text, no dates.
-export function anonymousSummary(entries, experiments) {
-  const done = entries.filter(e => e.checkinDone);
-  const mean = get => { const v = done.map(get).filter(x => x != null); return v.length ? round1(avg(v)) : null; };
-  const map = byDate(entries);
-  return {
-    app: 'why-am-i-tired', version: 1,
-    checkins: done.length,
-    averages: {
-      sleepHours: mean(sleepHours), sleepQuality: mean(e => e.sleepQuality),
-      mood: mean(e => e.mood), stress: mean(e => e.stress),
-    },
-    experiments: experiments.filter(x => x.status === 'finished').map(x => {
-      const c = compareExperiment(x, map);
-      return c.enough
-        ? { type: x.type, adherence: c.adherence, results: Object.fromEntries(c.metrics.map(m => [m.key, { before: m.before, during: m.during }])) }
-        : { type: x.type, enoughData: false };
-    }),
-  };
-}

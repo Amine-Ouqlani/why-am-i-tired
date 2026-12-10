@@ -29,6 +29,6 @@ export function render(root) {
               ${e.mood ? ' · ' + MOOD_FACE[e.mood] : ''}</span>
               <p class="note" translate="no">${esc(e.note)}</p></li>`).join('')}</ul>`
       : '<p class="card soft">No notes yet. The check-in has an optional "Journal" box at the end.</p>'}
-    <p class="muted small">🔒 Your notes stay on this phone. They are never shared, even in the anonymous results.
+    <p class="muted small">🔒 Your notes stay on this phone. They are never shared.
     Set a PIN in Settings to lock the app.</p>`;
 }

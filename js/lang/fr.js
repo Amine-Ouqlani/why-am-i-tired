@@ -220,8 +220,7 @@ export default [
   ['Journal', 'Journal'],
   ['(optional, private)', '(facultatif, privé)'],
   ['Anything on your mind today…', "Ce qui te passe par la tête aujourd'hui…"],
-  ['Stays on this phone only. Never shared, never in the anonymous results.',
-    'Reste uniquement sur ce téléphone. Jamais partagé, jamais dans les résultats anonymes.'],
+  ['Stays on this phone only. Never shared.', 'Reste uniquement sur ce téléphone. Jamais partagé.'],
   ['Save check-in', 'Enregistrer le bilan'],
   ['Please answer: {a}.', 'Merci de répondre : {a}.'],
   ['sleep quality', 'qualité du sommeil'],
@@ -430,7 +429,7 @@ export default [
   ['112 – European emergency number', "112 – Numéro d'urgence européen"],
   ['Works from any phone, in any EU country.', "Fonctionne depuis n'importe quel téléphone, dans tout pays de l'UE."],
   ['Student health service', 'Service de santé universitaire'],
-  ['Contact details to be added by the Balance Week team with the partner.', "Coordonnées à ajouter par l'équipe Balance Week avec le partenaire."],
+  ['Ask your university for its student health service (SSU) contact.', 'Demande à ton université le contact de son service de santé étudiante (SSU).'],
   ['Call {0}', 'Appeler le {0}'],
   ['This app is a well-being tool, not a medical service.', "Cette appli est un outil de bien-être, pas un service médical."],
 
@@ -487,8 +486,7 @@ export default [
   ['Mood – last 5 weeks', 'Humeur – 5 dernières semaines'],
   ['My notes', 'Mes notes'],
   ['No notes yet. The check-in has an optional "Journal" box at the end.', 'Pas encore de notes. Le bilan a une case « Journal » facultative à la fin.'],
-  ['🔒 Your notes stay on this phone. They are never shared, even in the anonymous results.',
-    '🔒 Tes notes restent sur ce téléphone. Elles ne sont jamais partagées, même dans les résultats anonymes.'],
+  ['🔒 Your notes stay on this phone. They are never shared.', '🔒 Tes notes restent sur ce téléphone. Elles ne sont jamais partagées.'],
   ['Set a PIN in Settings to lock the app.', "Choisis un code PIN dans Réglages pour verrouiller l'appli."],
 
   // ---------- Progress, badges, score ----------
@@ -677,7 +675,6 @@ export default [
   ['Best habit', 'Meilleure habitude'],
   ['Good things', 'Bons moments'],
   ['Check-ins', 'Bilans'],
-  ['Why am I tired? · Balance Week', 'Pourquoi je suis fatigué·e ? · Balance Week'],
 
   // ---------- Settings ----------
   ['Profile', 'Profil'],
@@ -712,12 +709,6 @@ export default [
   ['Notifications are blocked in your browser settings: reminders appear inside the app.',
     "Les notifications sont bloquées dans les réglages du navigateur : les rappels apparaissent dans l'appli."],
   ['Allow notifications', 'Autoriser les notifications'],
-  ['Balance Week results', 'Résultats Balance Week'],
-  ["Help the Balance Week team measure the challenge's impact. This shares only averages and experiment results: no name, no text, no dates. You choose where to send it.",
-    "Aide l'équipe Balance Week à mesurer l'impact du défi. Seuls des moyennes et des résultats d'expériences sont partagés : pas de nom, pas de texte, pas de dates. Tu choisis où l'envoyer."],
-  ['Share anonymous results', 'Partager les résultats anonymes'],
-  ['Copied. Paste it in the Balance Week form or message.', 'Copié. Colle-le dans le formulaire ou le message Balance Week.'],
-  ['Could not share automatically: copy the text below.', "Impossible de partager automatiquement : copie le texte ci-dessous."],
   ['Your data', 'Tes données'],
   ['{0} check-in(s) stored on this phone only.', '{0} bilan(s) enregistré(s) uniquement sur ce téléphone.'],
   ['Include my "good things" text in the export', "Inclure le texte de mes « bons moments » dans l'export"],
@@ -730,7 +721,7 @@ export default [
   ['No account, no advertising, no tracking.', 'Pas de compte, pas de publicité, pas de pistage.'],
   ['This app is a well-being tool, not a medical device. It never gives a diagnosis.', "Cette appli est un outil de bien-être, pas un dispositif médical. Elle ne donne jamais de diagnostic."],
   ['Consent given on {a}.', 'Consentement donné le {a}.'],
-  ['Why am I tired? · Balance Week · version {0} (milestone M{1})', 'Pourquoi je suis fatigué·e ? · Balance Week · version {0} (étape M{1})'],
+  ['Why am I tired? · version {0}', 'Pourquoi je suis fatigué·e ? · version {0}'],
 
   // ---------- Reminders, notifications ----------
   ['Your 30-second check-in', 'Ton bilan de 30 secondes'],

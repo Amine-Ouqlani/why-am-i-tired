@@ -136,7 +136,7 @@ export function render(root, params) {
       <fieldset class="group">
         <legend>Journal <span class="muted">(optional, private)</span></legend>
         <textarea name="note" rows="3" maxlength="1000" placeholder="Anything on your mind today…">${esc(e.note || '')}</textarea>
-        <p class="muted small">Stays on this phone only. Never shared, never in the anonymous results.</p>
+        <p class="muted small">Stays on this phone only. Never shared.</p>
       </fieldset>
 
       <p class="error" id="err" role="alert"></p>

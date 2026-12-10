@@ -1,7 +1,6 @@
-// Settings + F16 data management: export CSV, PIN, delete all data, privacy.
+// Settings + data management: export CSV, PIN, delete all data, privacy.
 
-import { getSettings, updateSettings, toCSV, deleteAll, checkinCount, allEntries, getExperiments } from '../store.js';
-import { anonymousSummary } from '../insights.js';
+import { getSettings, updateSettings, toCSV, deleteAll, checkinCount } from '../store.js';
 import { esc, dateKey, toast, navigate } from '../util.js';
 import { PIN_SUPPORTED, hashPin, validPin } from '../pin.js';
 import { LANGS, getLang, setLang, locale } from '../i18n.js';
@@ -77,13 +76,6 @@ export function render(root) {
         If the phone closed it, the reminder appears the next time you open the app (up to 3 h late, max 3 a day).</p>
       </section>
 
-      <section class="card">
-        <h2>Balance Week results</h2>
-        <p class="muted small">Help the Balance Week team measure the challenge's impact. This shares only averages and
-        experiment results: no name, no text, no dates. You choose where to send it.</p>
-        <button class="btn" id="share">Share anonymous results</button>
-        <pre class="share-preview" id="sharePreview" hidden></pre>
-      </section>
 
       <section class="card">
         <h2>Your data</h2>
@@ -104,7 +96,7 @@ export function render(root) {
           <li>Consent given on ${s.consentDate ? new Date(s.consentDate).toLocaleDateString(locale()) : '–'}.</li>
         </ul>
       </section>
-      <p class="muted small center">Why am I tired? · Balance Week · version 0.8 (milestone M8)</p>`;
+      <p class="muted small center">Why am I tired? · version 0.9</p>`;
 
     root.querySelector('#lang').onclick = ev => {
       const b = ev.target.closest('[data-lang]');
@@ -174,24 +166,6 @@ export function render(root) {
       toast(ev.target.checked ? 'Support message on' : 'Support message off');
     };
 
-    root.querySelector('#share').onclick = async () => {
-      const text = JSON.stringify(anonymousSummary(allEntries(), getExperiments()), null, 2);
-      const preview = root.querySelector('#sharePreview');
-      preview.textContent = text;
-      preview.hidden = false;
-      try {
-        if (window.AndroidApp) {
-          window.AndroidApp.shareText('Balance Week – anonymous results', text);
-        } else if (navigator.share) {
-          await navigator.share({ title: 'Balance Week – anonymous results', text });
-        } else {
-          await navigator.clipboard.writeText(text);
-          toast('Copied. Paste it in the Balance Week form or message.');
-        }
-      } catch (e) {
-        if (e.name !== 'AbortError') toast('Could not share automatically: copy the text below.');
-      }
-    };
 
     root.querySelector('#export').onclick = () => {
       const csv = toCSV(root.querySelector('#withText').checked);

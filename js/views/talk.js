@@ -1,5 +1,4 @@
 // M8 #15 – "Talk to someone": a short guided path from how you feel to the right person.
-// To be checked with the student health service before Balance Week (see README).
 
 import { HELP_CONTACTS } from '../config.js';
 import { esc } from '../util.js';

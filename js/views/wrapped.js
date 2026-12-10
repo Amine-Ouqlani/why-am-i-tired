@@ -49,7 +49,7 @@ function shareImage(w, label) {
     g.textAlign = 'right'; g.font = 'bold 46px system-ui, sans-serif'; v = tr(v); g.fillText(v.length > 22 ? v.slice(0, 21) + '…' : v, 920, y);
   });
   g.textAlign = 'center'; g.font = '34px system-ui, sans-serif';
-  g.fillText(tr('Why am I tired? · Balance Week'), 540, 1290);
+  g.fillText(tr('Why am I tired?'), 540, 1290);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { sleepMinutes, addDays, daysBetween } from '../js/util.js';
 import {
   getSuggestions, compareExperiment, stressAlertDue, weeklySummary, weekStart, summaryWeekFor,
-  bedtimeSpread, anonymousSummary, byDate, MIN_DAYS_TOTAL, examComparison,
+  bedtimeSpread, byDate, MIN_DAYS_TOTAL, examComparison,
 } from '../js/insights.js';
 import {
   bedtimeOptions, minutesToHHMM, examTomorrow, upcomingExams, examPeriodDays, studyTimerState, dueReminders, plannedReminders,
@@ -173,14 +173,6 @@ test('summary values', () => {
   assert.equal(s.goodThing, 'Picnic');
 });
 test('no summary for an empty week', () => assert.equal(weeklySummary({}, START), null));
-
-console.log('F16 anonymous results');
-test('contains no free text', () => {
-  const es = days(START, 14, d => entry(d, { goodThing: 'secret text' }));
-  const json = JSON.stringify(anonymousSummary(es, [{ type: 'walk', startDate: addDays(START, 7), status: 'finished' }]));
-  assert.ok(!json.includes('secret'));
-  assert.ok(!json.includes('2027'));
-});
 
 console.log('F12 bedtime calculator');
 test('wake 07:00 gives 21:45 (6 cycles) and 23:15 (5 cycles)', () => {

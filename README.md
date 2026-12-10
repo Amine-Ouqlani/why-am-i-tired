@@ -1,9 +1,7 @@
 # Why am I tired?
 
-A small web app (PWA) for the **Balance Week** civic engagement project: a 30-second daily check-in
-that helps students understand what affects their sleep, mood and stress.
-
-The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature numbers F1–F17 below refer to it).
+A small personal web app (PWA): a 30-second daily check-in that helps students understand
+what affects their sleep, mood and stress.
 
 ## Status: milestone M7 (F1–F17 + personal insights + study life)
 
@@ -21,7 +19,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 | F13 Weekly summary (home + Insights) | done |
 | F14 Breathing exercise | done (opened from Home and Tools) |
 | F15 Need help? page | done (student health service contact still to fill in `js/config.js`) |
-| F16 Data: local storage, CSV export, delete all, optional PIN, anonymous results | done |
+| F16 Data: local storage, CSV export, delete all, optional PIN | done |
 | F9 Exam mode: exam dates, "exam tomorrow" card, study-break timer, exam periods vs normal days | done |
 | F11 "My good things" page + a past good thing shown on low-mood days | done |
 | F12 Bedtime calculator (90-min cycles) + optional wind-down reminder | done |
@@ -49,7 +47,7 @@ The full specification is in `Cahier_des_charges_Why_am_I_tired.pdf` (feature nu
 node tests/run-tests.js
 ```
 
-72 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
+71 unit tests check the rule engine and calculations (sleep across midnight, thresholds, minimum days,
 caffeine compared with the *next* night, comparison card, stress alert, weekly summary, anonymity of shared results, bedtime calculator, exam periods, study timer, which reminders are due).
 
 ## Run it on your computer
